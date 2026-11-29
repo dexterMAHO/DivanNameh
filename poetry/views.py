@@ -21,7 +21,7 @@ from .services.poem_editor import save_poem
 from .services.edit_requests import edit_changes, submit_edit
 from .services.tags import merge_tags, save_tag
 from .services.search import search_field, search_text
-from .services.discovery import choose_random_poem
+from .services.discovery import choose_random_poem, random_poet
 from .services.discovery_filters import LENGTH_CHOICES
 from .treasury_views import discover_work, entry_sections, reading_rows
 
@@ -366,6 +366,16 @@ def discover(request):
         source = 'treasury'
     elif source not in ('library', 'treasury', 'both'):
         source = 'treasury'
+    if params.get('random_poet') == '1':
+        chosen = random_poet(request.user, source=source, length=length, topic=topic, exclude=poet)
+        if chosen:
+            query = params.copy()
+            for key in ('random_poet', 'keep_poem', 'keep_work', 'exclude_id', 'treasury_exclude'):
+                query.pop(key, None)
+            query['poet'] = chosen
+            query['source'] = source
+            return redirect(reverse('discover') + '?' + query.urlencode() + ('#discovery' if source == 'library' else '#treasury-discovery'))
+        messages.info(request, 'با این فیلترها شاعری پیدا نشد؛ قالب یا منبع دیگری را انتخاب کنید.')
     personal_history = request.session.get('discover_library', [])
     treasury_history = request.session.get('discover_treasury', [])
     poem = choose_random_poem(request.user, params.get('exclude_id'), poet=poet, topic=topic, length=length,

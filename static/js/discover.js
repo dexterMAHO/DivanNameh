@@ -73,3 +73,75 @@ for (const button of document.querySelectorAll('[data-discovery-copy]')) {
     }
   });
 }
+
+const poetInput = document.getElementById('discovery-poet');
+const poetList = document.getElementById('poet-suggestions');
+if (poetInput && poetList) {
+  const authors = [...document.querySelectorAll('#discovery-poets option')].map(option => option.value);
+  const normalize = text => text.normalize('NFKC').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[\s\u200c\u200d]/g, '');
+  let active = -1;
+  let matches = [];
+  poetInput.removeAttribute('list');
+  poetInput.setAttribute('role', 'combobox');
+  poetInput.setAttribute('aria-autocomplete', 'list');
+  poetInput.setAttribute('aria-controls', poetList.id);
+  poetInput.setAttribute('aria-expanded', 'false');
+  function close() {
+    poetList.hidden = true;
+    poetInput.setAttribute('aria-expanded', 'false');
+    poetInput.removeAttribute('aria-activedescendant');
+    active = -1;
+  }
+  function choose(index) {
+    poetInput.value = matches[index];
+    close();
+    poetInput.focus();
+  }
+  function render() {
+    const query = normalize(poetInput.value);
+    matches = authors.filter(name => normalize(name).includes(query)).slice(0, 10);
+    poetList.replaceChildren();
+    active = -1;
+    poetInput.removeAttribute('aria-activedescendant');
+    for (const [index, name] of matches.entries()) {
+      const option = document.createElement('li');
+      option.id = 'poet-option-' + index;
+      option.setAttribute('role', 'option');
+      option.setAttribute('aria-selected', 'false');
+      option.textContent = name;
+      option.addEventListener('pointerdown', event => event.preventDefault());
+      option.addEventListener('click', () => choose(index));
+      poetList.append(option);
+    }
+    if (!matches.length) {
+      const empty = document.createElement('li');
+      empty.className = 'poet-no-match';
+      empty.textContent = 'پیشنهادی پیدا نشد؛ می‌توانید همین نام را جست‌وجو کنید.';
+      poetList.append(empty);
+    }
+    poetList.hidden = false;
+    poetInput.setAttribute('aria-expanded', 'true');
+  }
+  poetInput.addEventListener('focus', render);
+  poetInput.addEventListener('input', render);
+  poetInput.addEventListener('keydown', event => {
+    if (event.key === 'Escape') { event.preventDefault(); close(); return; }
+    if (event.key === 'Tab') { close(); return; }
+    if (['ArrowDown', 'ArrowUp'].includes(event.key)) {
+      event.preventDefault();
+      if (poetList.hidden) render();
+      if (!matches.length) return;
+      active = active < 0 ? (event.key === 'ArrowDown' ? 0 : matches.length - 1) : (active + (event.key === 'ArrowDown' ? 1 : matches.length - 1)) % matches.length;
+      [...poetList.children].forEach((option, index) => option.setAttribute('aria-selected', String(index === active)));
+      const option = poetList.children[active];
+      poetInput.setAttribute('aria-activedescendant', option.id);
+      option.scrollIntoView({block: 'nearest'});
+    } else if (event.key === 'Enter' && !poetList.hidden && active >= 0) {
+      event.preventDefault(); choose(active);
+    }
+  });
+  poetInput.addEventListener('blur', close);
+  document.addEventListener('pointerdown', event => {
+    if (!event.target.closest('.poet-autocomplete')) close();
+  });
+}

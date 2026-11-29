@@ -101,3 +101,37 @@ class DiscoveryStudioTests(TestCase):
         self.assertEqual(self.client.post(url, {'action': 'library-all', 'from_discovery': '1'}, HTTP_ACCEPT='application/json').status_code, 400)
         self.client.logout()
         self.assertEqual(self.client.post(url, {'action': 'library-all', 'from_discovery': '1'}, HTTP_ACCEPT='application/json').status_code, 401)
+
+    def test_random_poet_respects_source_length_and_avoids_previous_poet(self):
+        from poetry.services.discovery import random_poet
+        self.assertEqual(random_poet(self.user, length='modern'), 'سهراب سپهری')
+        self.assertEqual(random_poet(self.user, source='library', length='single'), 'حافظ')
+        self.assertEqual(random_poet(self.user, exclude='حافظ'), 'سهراب سپهری')
+        other = get_user_model().objects.create_user('other-discovery-reader')
+        self.assertEqual(random_poet(other, source='library'), '')
+
+    def test_random_poet_redirect_preserves_filters_without_repeated_randomization(self):
+        response = self.client.get(reverse('discover'), {'random_poet': '1', 'length': 'modern', 'source': 'treasury', 'keep_work': 1})
+        self.assertEqual(response.status_code, 302)
+        from urllib.parse import urlsplit, parse_qs
+        params = parse_qs(urlsplit(response['Location']).query)
+        self.assertEqual(params['poet'], ['سهراب سپهری'])
+        self.assertEqual(params['length'], ['modern'])
+        self.assertNotIn('random_poet', params)
+        self.assertNotIn('keep_work', params)
+        result = self.client.get(response['Location'])
+        self.assertEqual(result.context['treasury_pick']['entry'], self.modern_work)
+
+    def test_sampling_passes_editorial_weights_and_keeps_less_known_poets(self):
+        from unittest.mock import patch
+        from poetry.services.discovery import random_poet, poet_weight
+        book = TreasuryBook.objects.create(slug='less-known', author='شاعر کم‌آشنا', publishes_text=True)
+        TreasuryEntry.objects.create(book=book, key='one', title='اثر', kind='work', position=1, paragraphs=['یک', 'دو'])
+        with patch('random.choices', return_value=['شاعر کم‌آشنا']) as choose:
+            self.assertEqual(random_poet(self.user), 'شاعر کم‌آشنا')
+            args, kwargs = choose.call_args
+            self.assertIn('شاعر کم‌آشنا', args[0])
+            weights = dict(zip(args[0], kwargs['weights']))
+            self.assertGreater(weights['حافظ'], weights['شاعر کم‌آشنا'])
+            self.assertGreater(weights['شاعر کم‌آشنا'], 0)
+        self.assertGreater(poet_weight('حافظ'), poet_weight('سهراب سپهری'))

@@ -40,3 +40,46 @@ def choose_random_poem(owner, exclude_id=None, *, poet='', topic='', length='', 
         if different:
             return different
     return poems.order_by('?').first()
+
+
+# Editorial sampling weights; every eligible poet keeps a chance to be discovered.
+def poet_weight(author):
+    name = search_text(author, limit=None)
+    if any(search_text(part) in name for part in ('حافظ', 'سعدی', 'مولوی', 'مولانا', 'فردوسی', 'خیام')):
+        return 8
+    if any(search_text(part) in name for part in ('عطار', 'نظامی', 'سنایی', 'پروین اعتصامی', 'سهراب سپهری', 'فروغ', 'شاملو', 'نیما', 'اخوان ثالث', 'فریدون مشیری')):
+        return 4
+    return 1
+
+
+def random_poet(owner, *, source='treasury', length='', topic='', exclude=''):
+    import random
+    from poetry.models import TreasuryEntry
+    from poetry.treasury_views import line_work_query
+    authors = set()
+    if source != 'library':
+        works = TreasuryEntry.objects.filter(book__publishes_text=True, kind='work', reading_count__gt=0)
+        if length == 'modern':
+            works = works.filter(line_work_query())
+        elif length in ('single', 'double', 'under15', 'over15'):
+            bounds = {'single': {'reading_count': 1}, 'double': {'reading_count': 2},
+                      'under15': {'reading_count__lt': 15}, 'over15': {'reading_count__gt': 15}}
+            works = works.exclude(line_work_query()).filter(**bounds[length])
+        authors.update(works.order_by().values_list('book__author', flat=True).distinct())
+    if source != 'treasury' and owner.is_authenticated:
+        poems = Poem.objects.filter(owner=owner, archived_at__isnull=True, verses__isnull=False)
+        if topic:
+            poems = poems.filter(tags__owner=owner, tags__slug=topic)
+        if length == 'modern':
+            poems = poems.filter(line_layout=True)
+        elif length in ('single', 'double', 'under15', 'over15'):
+            poems = poems.filter(line_layout=False).annotate(line_count=Count('verses', distinct=True))
+            bounds = {'single': {'line_count': 1}, 'double': {'line_count': 2},
+                      'under15': {'line_count__lt': 15}, 'over15': {'line_count__gt': 15}}
+            poems = poems.filter(**bounds[length])
+        authors.update(poems.order_by().values_list('poet_name', flat=True).distinct())
+    authors.discard('')
+    if len(authors) > 1:
+        authors.discard(exclude)
+    names = sorted(authors)
+    return random.choices(names, weights=[poet_weight(name) for name in names], k=1)[0] if names else ''

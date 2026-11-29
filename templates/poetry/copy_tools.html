@@ -1,16 +1,11 @@
-<section class="copy-tools" id="copy-tools" hidden aria-label="کپی شعر">
-  <details>
-    <summary class="button quiet">کپی شعر</summary>
-    {% if has_selection %}<p class="fine">برای کپی گزیده، بیت‌ها یا سطرهای متن را انتخاب کنید.</p>{% endif %}
-    <label><input type="checkbox" id="copy-credit"> درج نام اثر، شاعر و منبع موجود</label>
-    <div class="actions">
-      <button type="button" id="copy-all">کپی تمام متن</button>
-      {% if has_selection %}<button type="button" id="copy-selected">کپی گزیده</button>{% endif %}
-    </div>
-  </details>
-  <p class="copy-status inline-status" role="status"></p>
-  <div id="copy-fallback" hidden>
-    <label for="copy-output">متن آمادهٔ کپی</label>
-    <textarea id="copy-output" rows="5" readonly></textarea>
+<section class="copy-tools copy-studio" id="copy-tools" hidden aria-labelledby="copy-heading">
+  <div class="copy-studio-heading"><span class="copy-studio-icon" aria-hidden="true">{% include 'components/icon.html' with name='copy' %}</span><div><h2 id="copy-heading">واژه‌ها را همراه ببرید</h2><p class="fine">تمام شعر یا فقط بخشی که دوست دارید.</p></div></div>
+  <div class="copy-studio-actions">
+    <button type="button" id="copy-all">{% include 'components/icon.html' with name='copy' %}<span><strong>کپی کل شعر</strong><small>همهٔ متن، با یک کلیک</small></span></button>
+    {% if has_selection %}<button type="button" id="copy-selected" aria-describedby="copy-selection-help">{% include 'components/icon.html' with name='bookmark' %}<span><strong>کپی گزیده</strong><small id="copy-selection-count" aria-live="polite" aria-atomic="true">هنوز بخشی انتخاب نشده</small></span></button>{% endif %}
   </div>
+  {% if has_selection %}<p class="fine" id="copy-selection-help">نشانک کنار بیت یا سطر دلخواه را انتخاب کنید، سپس «کپی گزیده» را بزنید.</p>{% endif %}
+  <label class="copy-credit-option"><input type="checkbox" id="copy-credit"> همراه با نام اثر، شاعر و منبع</label>
+  <p class="copy-status inline-status" role="status"></p>
+  <div id="copy-fallback" hidden><label for="copy-output">متن آمادهٔ کپی</label><textarea id="copy-output" rows="5" readonly></textarea></div>
 </section>

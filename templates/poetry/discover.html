@@ -18,7 +18,13 @@
       <option value="both" {% if source == 'both' %}selected{% endif %}>گنجینه و خانه اشعار</option>
     </select></label>
     {% endif %}
-    <div class="discovery-filter-field discovery-poet-field"><label for="discovery-poet">{% include 'components/icon.html' with name='search' %} جست‌وجوی شاعر</label><input id="discovery-poet" type="search" name="poet" value="{{ poet }}" maxlength="120" list="discovery-poets" autocomplete="off" placeholder="نام شاعر را بنویسید…" aria-describedby="discovery-poet-help"><datalist id="discovery-poets">{% for author in poet_suggestions %}<option value="{{ author }}"></option>{% endfor %}</datalist><span class="fine" id="discovery-poet-help">از پیشنهادها انتخاب کنید یا بخشی از نام را جست‌وجو کنید.</span></div>
+    <div class="discovery-filter-field discovery-poet-field">
+      <label for="discovery-poet">{% include 'components/icon.html' with name='search' %} جست‌وجوی شاعر</label>
+      <div class="poet-autocomplete"><input id="discovery-poet" type="search" name="poet" value="{{ poet }}" maxlength="120" list="discovery-poets" autocomplete="off" placeholder="نام شاعر را بنویسید…" aria-describedby="discovery-poet-help"><ul id="poet-suggestions" role="listbox" aria-label="پیشنهاد شاعران" hidden></ul></div>
+      <datalist id="discovery-poets">{% for author in poet_suggestions %}<option value="{{ author }}"></option>{% endfor %}</datalist>
+      <span class="fine" id="discovery-poet-help">نام کامل یا بخشی از نام شاعر را جست‌وجو کنید.</span>
+      <button class="random-poet-button" name="random_poet" value="1">{% include 'components/icon.html' with name='repeat' %}<span>یک شاعر تصادفی</span>{% include 'components/icon.html' with name='arrow' %}</button>
+    </div>
     {% if user.is_authenticated and source != 'treasury' %}<label class="discovery-filter-field"><span>{% include 'components/icon.html' with name='tag' %} موضوع در خانه اشعار</span><select name="topic"><option value="">همهٔ موضوع‌ها</option>{% for tag in topics %}<option value="{{ tag.slug }}" {% if topic == tag.slug %}selected{% endif %}>{{ tag.name }}</option>{% endfor %}</select></label>{% endif %}
   </div>
   <fieldset class="discovery-lengths"><legend>قالب و طول شعر</legend><div class="discovery-length-options"><label><input type="radio" name="length" value="" {% if not length %}checked{% endif %}><span>همهٔ شعرها</span></label>{% for value, label in length_choices %}<label><input type="radio" name="length" value="{{ value }}" {% if length == value %}checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</div><p class="fine">شعرهای ۱۵ بیتی در «همهٔ شعرها» نمایش داده می‌شوند؛ شعر نو دستهٔ جداگانه دارد.</p></fieldset>

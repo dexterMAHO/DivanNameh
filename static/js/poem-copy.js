@@ -34,10 +34,27 @@ if (tools && sheet) {
   }
 
   document.getElementById('copy-all').addEventListener('click', () => copy(verses.length ? verses : paragraphs));
-  document.getElementById('copy-selected')?.addEventListener('click', () => {
+  const selectedButton = document.getElementById('copy-selected');
+  const selectedCount = document.getElementById('copy-selection-count');
+  const updateSelection = () => {
+    if (!selectedButton) return;
+    const count = [...choices].filter(input => input.checked).length;
+    selectedCount.textContent = count ? new Intl.NumberFormat('fa-IR').format(count) + ' بخش انتخاب شده' : 'هنوز بخشی انتخاب نشده';
+    selectedButton.setAttribute('aria-disabled', String(!count));
+  };
+  sheet.addEventListener('change', updateSelection);
+  document.getElementById('clear-selection')?.addEventListener('click', () => queueMicrotask(updateSelection));
+  selectedButton?.addEventListener('click', () => {
     const selected = new Set([...choices].filter(input => input.checked).map(input => input.value));
+    if (!selected.size) {
+      status.textContent = 'ابتدا نشانک کنار سطرهای دلخواه را انتخاب کنید.';
+      choices[0]?.focus();
+      choices[0]?.closest('.verse-row, .treasury-stanza')?.scrollIntoView({block: 'center'});
+      return;
+    }
     copy(verses.filter(verse => selected.has(verse.dataset.position)));
   });
+  updateSelection();
   sheet.querySelectorAll('.copy-choice').forEach(choice => choice.hidden = false);
   tools.hidden = false;
 }

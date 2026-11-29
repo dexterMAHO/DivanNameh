@@ -10,7 +10,7 @@
 {% if edit_request %}<p class="notice">درخواست ویرایش {{ edit_request.get_status_display }} است. <a href="{% url 'edit-history-detail' edit_request.pk %}">دیدن درخواست</a></p>{% endif %}
 {% if poem.archived_at %}<p class="notice">{% include 'components/icon.html' with name='archive' %}این شعر آرشیو شده و در صف مرور نمایش داده نمی‌شود.</p>{% endif %}
 <article class="reading-sheet" data-reading-key="{{ user.pk }}-poem-{{ poem.pk }}" data-copy-credit="{{ poem.display_title }} · {{ poem.poet_name }}{% if poem.source_url %} · {{ poem.source_url }}{% endif %}">
-  <header class="poem-heading"><span class="eyebrow">از دفترِ {{ poem.poet_name }}</span><h1>{{ poem.display_title }}</h1><div class="tags">{% for tag in poem.tags.all %}<a class="chip" href="{{ tag.get_absolute_url }}">{{ tag.name }}</a>{% endfor %}</div><div class="literary-divider" aria-hidden="true"><span></span>{% include 'components/icon.html' with name='book' %}<span></span></div></header>
+  {% include 'components/poem_heading.html' with heading=poem.display_title poet=poem.poet_name count=poem.verses.all|length line_layout=poem.line_layout origin='خانهٔ اشعار' tags=poem.tags.all %}
   <button type="button" class="text-button resume-reading" hidden>ادامه از آخرین جای خواندن</button>
   <div class="poetry-panel">
     {% for verse in poem.verses.all %}

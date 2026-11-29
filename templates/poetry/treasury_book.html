@@ -16,12 +16,14 @@
 </nav>
 
 {% if entry %}
+{% if entry.kind == 'work' %}{% include 'components/poem_heading.html' with heading=entry.title poet=book.author poet_url=book.get_absolute_url count=rows|length line_layout=line_layout origin='گنجینهٔ فارسی' %}{% else %}
 <header class="page-heading compact">
   <div>
     <span class="eyebrow">{% if entry.kind == 'work' %}اثری از {{ book.author }}{% else %}بخشی از دیوان {{ book.author }}{% endif %}</span>
     <h1>{{ entry.title }}</h1>
   </div>
 </header>
+{% endif %}
 {% else %}
 <section class="panel poet-profile">
   {% include 'components/poet_portrait.html' with book=book size='large' %}

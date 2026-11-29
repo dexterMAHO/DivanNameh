@@ -26,6 +26,21 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: Mirza;
+  src: url('../fonts/Mirza-Regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Mirza;
+  src: url('../fonts/Mirza-Bold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
 /* ---------- Base ---------- */
 *, ::before, ::after { box-sizing: border-box; }
 
@@ -2202,3 +2217,26 @@ input[type=file]::file-selector-button {
 }
 @keyframes poem-light-wave { 0%, 100% { opacity: 0; } 22% { opacity: .06; } 50% { opacity: .22; } 75% { opacity: .08; } }
 @media (prefers-reduced-motion: reduce) { .reading-sheet .poem-wave-row.is-scroll-wave, .reading-sheet .poem-wave-row.is-scroll-wave::before { animation: none; transform: none; will-change: auto; } }
+
+/* An illuminated title page, shared by personal, treasury and community poems. */
+.poem-heading.poem-title-card { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: clamp(1.5rem, 4vw, 2.75rem) clamp(1rem, 4vw, 2.5rem); margin-block-end: var(--space-8); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: radial-gradient(ellipse at 50% 0%, var(--color-primary-soft), transparent 75%), var(--color-surface); text-align: center; min-inline-size: 0; }
+.poem-title-card::before { content: ''; position: absolute; inset: .5rem; border: 1px solid var(--color-border); border-radius: calc(var(--radius-card) / 2); pointer-events: none; z-index: -1; }
+.poem-title-card::after { content: ''; position: absolute; top: -2px; left: 50%; translate: -50% 0; inline-size: 4rem; block-size: 3px; border-radius: var(--radius-pill); background: var(--color-primary); }
+.poem-title-kicker { display: flex; align-items: center; gap: var(--space-3); color: var(--color-muted-foreground); font: 400 1.3rem/1.5 var(--font-poem-heading); }
+.poem-title-kicker > span:is(:first-child, :last-child) { inline-size: 1.5rem; block-size: 1px; background: var(--color-border); }
+.poem-title-emblem { display: grid; place-items: center; inline-size: 4rem; block-size: 4rem; margin-block: var(--space-1); border: 1px solid var(--color-primary); outline: 1px solid var(--color-border); outline-offset: 4px; border-radius: 50%; background: var(--color-primary-soft); color: var(--color-primary); }
+.poem-title-emblem > .icon { inline-size: 1.6rem; block-size: 1.6rem; }
+.poem-title-emblem .poet-frame { inline-size: 100%; block-size: 100%; aspect-ratio: 1; border: 0; border-radius: 50%; overflow: hidden; }
+.poem-title-emblem .poet-monogram { display: grid; place-items: center; font-family: var(--font-poem-heading); }
+.poem-title-card .poem-title-poet { margin: 0; color: var(--color-primary); font: 400 1.65rem/1.5 var(--font-poem-heading); }
+.poem-title-poet a { text-decoration: none; }
+.poem-title-poet a:hover { text-decoration: underline; }
+.poem-title-card h1 { max-inline-size: 100%; margin: 0; font: 700 clamp(2.25rem, 4vw, 3.5rem)/1.45 var(--font-poem-heading); overflow-wrap: anywhere; text-wrap: balance; }
+.poem-title-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); font: 400 1.2rem/1.5 var(--font-poem-heading); color: var(--color-muted-foreground); }
+.poem-title-meta > span { display: inline-flex; align-items: center; gap: var(--space-2); padding: .1rem .75rem; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-background); }
+.poem-title-meta .icon { inline-size: 1rem; block-size: 1rem; }
+.poem-title-flourish { display: flex; align-items: center; justify-content: center; gap: var(--space-3); inline-size: min(14rem, 100%); color: var(--color-primary); margin-block-start: var(--space-2); }
+.poem-title-flourish span { flex: 1; block-size: 1px; background: var(--color-border); }
+.poem-title-card .tags { margin: 0; }
+.poem-title-card .post-publisher-identity { margin-block-start: var(--space-2); }
+@media (max-width: 480px) { .poem-heading.poem-title-card { padding: 1.5rem 1rem; gap: var(--space-2); } .poem-title-emblem { inline-size: 3.25rem; block-size: 3.25rem; } }

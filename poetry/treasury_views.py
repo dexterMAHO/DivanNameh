@@ -17,6 +17,7 @@ from memorization.models import MemorizationItem
 from memorization.services.reviews import get_due_items
 
 from .treasury_forms import CLASSICAL_TITLE, LINE_COLLECTIONS, LINE_SECTION, NIMA_LINE_WORKS, is_line_poem, normalize_label
+from .services.treasury_state import treasury_state
 from .http import failure, private, success
 from .models import FavoriteVerse, Poem, TreasuryBook, TreasuryEntry, TreasuryVerseLink, Verse
 from .services.editorial import public_picks, quote_row, verse_url
@@ -183,6 +184,7 @@ def book_detail(request, slug, key=None):
         'work_query': request.GET.get('q', '').strip()[:120], 'merge_targets': merge_targets,
         'pick': pick, 'literary_links': links, 'literary_collections': collections,
         'rows': rows, 'line_layout': line_layout, 'saved_positions': saved,
+        'treasury_state': treasury_state(request.user, current, rows) if current and rows else {},
     })
 
 
@@ -331,13 +333,13 @@ def save_selection(request, slug, key):
         poem = save_public_work(request.user, entry, rows, positions, action, line_layout=line_layout)
         if action in ('favorite', 'unfavorite'):
             return success(request, 'نشان شاه‌بیت به‌روز شد.', verse_url(entry, positions[0]),
-                           favorite=action == 'favorite')
+                           favorite=action == 'favorite', treasury_state=treasury_state(request.user, entry, rows))
         if action == 'memorize':
             return success(request, 'بیت‌های انتخابی به فهرست حفظ افزوده شدند.', 'memorize',
                            target_url=reverse('memorize'), target_label='دیدن فهرست حفظ',
-                           remaining_due_count=get_due_items(request.user).count())
+                           remaining_due_count=get_due_items(request.user).count(), treasury_state=treasury_state(request.user, entry, rows))
         return success(request, 'شعر در دفتر شماست.', poem.get_absolute_url(),
-                       target_url=poem.get_absolute_url(), target_label='دیدن شعر در دفتر')
+                       target_url=poem.get_absolute_url(), target_label='دیدن شعر در دفتر', treasury_state=treasury_state(request.user, entry, rows))
 
     selected = [rows[position - 1] for position in positions]
     digest = selection_digest(slug, key, positions, selected)
@@ -362,12 +364,12 @@ def save_selection(request, slug, key):
                 poem.save(update_fields=['treasury_positions', 'updated_at'])
                 poem.items.filter(scope='full').update(due_at=timezone.now(), interval_days=0, streak=0)
         message = 'گزیده به انتهای نسخهٔ شخصی افزوده شد.' if added else 'همهٔ ردیف‌ها از قبل در نسخهٔ شخصی هستند.'
-        return success(request, message, poem.get_absolute_url(), target_url=poem.get_absolute_url(), target_label='دیدن شعر در دفتر')
+        return success(request, message, poem.get_absolute_url(), target_url=poem.get_absolute_url(), target_label='دیدن شعر در دفتر', treasury_state=treasury_state(request.user, entry, rows))
     if action == 'unfavorite':
         FavoriteVerse.objects.filter(
             owner=request.user, verse__poem__treasury_selection=digest, verse__position=1,
         ).delete()
-        return success(request, 'نشان شاه‌بیت برداشته شد.', entry.get_absolute_url(), favorite=False)
+        return success(request, 'نشان شاه‌بیت برداشته شد.', entry.get_absolute_url(), favorite=False, treasury_state=treasury_state(request.user, entry, rows))
     with transaction.atomic():
         poem, created = Poem.objects.select_for_update().get_or_create(
             owner=request.user, treasury_selection=digest, defaults={
@@ -411,4 +413,4 @@ def save_selection(request, slug, key):
     }
     if action == 'memorize':
         data['remaining_due_count'] = get_due_items(request.user).count()
-    return success(request, message, target, **data)
+    return success(request, message, target, treasury_state=treasury_state(request.user, entry, rows), **data)

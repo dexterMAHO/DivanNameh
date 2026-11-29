@@ -145,17 +145,26 @@ if (treasury) {
   const selected = () => [...treasury.querySelectorAll('input[name="verse"]:checked')];
   const clear = document.getElementById('clear-selection');
   const feedback = document.getElementById('treasury-feedback');
+  let coverage = JSON.parse(document.getElementById('treasury-save-state')?.textContent || '{}');
+  const allPositions = [...treasury.querySelectorAll('input[name="verse"]')].map(input => Number(input.value));
   const update = () => {
-    const count = selected().length;
-    clear.hidden = !count;
-    // A published work offers a share link in place of the saving button.
-    const relabel = (value, chosen, whole) => {
-      const button = treasury.querySelector(`button[value="${value}"]`);
-      if (button) button.textContent = count ? chosen : whole;
-    };
-    relabel('memorize', 'حفظ ' + digits.format(count) + ' ردیف انتخابی', 'حفظ کل اثر');
-    relabel('library', 'ذخیرهٔ ' + digits.format(count) + ' ردیف انتخابی', 'ذخیرهٔ گزیده');
-    showStatus(feedback, count ? digits.format(count) + ' ردیف انتخاب شده' : '');
+    const positions = selected().map(input => Number(input.value));
+    clear.hidden = !positions.length;
+    const count = document.getElementById('treasury-selection-count');
+    if (count) count.textContent = positions.length ? digits.format(positions.length) + ' بخش انتخابی' : 'کل اثر';
+    const saved = new Set(coverage.saved_positions || []);
+    const memory = new Set(coverage.memory_positions || []);
+    const hasAll = (values, set) => values.length > 0 && values.every(position => set.has(position));
+    for (const button of treasury.querySelectorAll('[data-state]')) {
+      const type = button.dataset.state;
+      const done = type === 'whole' ? hasAll(allPositions, saved) : type === 'selection' ? hasAll(positions, saved) : hasAll(positions.length ? positions : allPositions, memory);
+      const label = type === 'whole' ? 'ذخیرهٔ کل اثر' : type === 'selection' ? 'ذخیرهٔ گزیده' : (positions.length ? 'حفظ گزیده' : 'حفظ کل اثر');
+      const description = done ? label + '؛ قبلاً اضافه شده' : label;
+      button.setAttribute('aria-pressed', String(done));
+      button.setAttribute('aria-label', description);
+      button.title = description;
+      if (type === 'selection') button.setAttribute('aria-disabled', String(!positions.length));
+    }
   };
   treasury.addEventListener('change', event => {
     if (event.target.name === 'verse') update();
@@ -187,6 +196,7 @@ if (treasury) {
         button.value = (data.favorite ? 'unfavorite:' : 'favorite:') + position;
         button.setAttribute('aria-pressed', String(data.favorite));
       }
+      if (data.treasury_state) { coverage = data.treasury_state; update(); }
       showStatus(status, data.message);
       if (data.target_url) {
         const link = document.createElement('a');

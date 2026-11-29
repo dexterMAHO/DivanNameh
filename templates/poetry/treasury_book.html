@@ -88,18 +88,18 @@
     {% endif %}
   </article>
   {% if rows and user.is_authenticated %}
-    <section class="panel" id="treasury-tools">
-      <h2>ذخیره و حفظ اثر</h2>
-      <p class="fine">با نشانک کنار متن، گزیدهٔ کپی، ذخیره یا حفظ را انتخاب کنید. ستاره، شاه‌بیت را ثبت می‌کند.</p>
-      <p class="inline-status" role="status" id="treasury-feedback"></p>
-      <div class="actions">
-        <button type="button" id="clear-selection" hidden>پاک‌کردن انتخاب</button>
-        <button name="action" value="library-all">ذخیرهٔ کل اثر</button>
-        {% if pick %}<a class="button" href="{% url 'share-treasury' book.slug entry.key %}">اشتراک شعر یا گزیده</a>{% endif %}<button name="action" value="library">ذخیرهٔ گزیده</button>
+    <section class="panel treasury-toolbox" id="treasury-tools" aria-labelledby="treasury-tools-title">
+      {{ treasury_state|json_script:"treasury-save-state" }}
+      <div class="treasury-toolbox-heading"><h2 id="treasury-tools-title">همراه شعر</h2><span class="fine" id="treasury-selection-count">کل اثر</span><button type="button" class="icon-button" id="clear-selection" hidden aria-label="پاک‌کردن انتخاب" title="پاک‌کردن انتخاب">×</button></div>
+      <div class="treasury-toolbox-actions">
+        <button name="action" value="library-all" class="treasury-tool" data-state="whole" aria-label="ذخیرهٔ کل اثر" title="ذخیرهٔ کل اثر" aria-pressed="{% if treasury_state.saved_positions|length == rows|length %}true{% else %}false{% endif %}">{% include 'components/icon.html' with name='flag' %}<span>کل اثر</span><span class="tool-check" aria-hidden="true">{% include 'components/icon.html' with name='check' %}</span></button>
+        <button name="action" value="library" class="treasury-tool" data-state="selection" aria-label="ذخیرهٔ گزیده" title="ذخیرهٔ گزیده" aria-pressed="false">{% include 'components/icon.html' with name='bookmark' %}<span>گزیده</span><span class="tool-check" aria-hidden="true">{% include 'components/icon.html' with name='check' %}</span></button>
+        <button name="action" value="memorize" class="treasury-tool" data-state="memory" aria-label="افزودن به فهرست حفظ" title="افزودن به فهرست حفظ" aria-pressed="{% if treasury_state.memory_positions|length == rows|length %}true{% else %}false{% endif %}">{% include 'components/icon.html' with name='brain' %}<span>حفظ</span><span class="tool-check" aria-hidden="true">{% include 'components/icon.html' with name='check' %}</span></button>
+        {% if pick %}<a class="treasury-tool" href="{% url 'share-treasury' book.slug entry.key %}" aria-label="اشتراک شعر یا گزیده" title="اشتراک شعر یا گزیده">{% include 'components/icon.html' with name='share' %}<span>اشتراک</span></a>{% endif %}
       </div>
+      <p class="fine treasury-toolbox-hint">نشانک‌ها برای انتخاب گزیده · توپر یعنی اضافه شده</p>
+      <p class="inline-status" role="status" id="treasury-feedback"></p>
       {% include 'components/action_password.html' with operation_optional=True %}
-      <button name="action" value="memorize">حفظ گزیده یا کل اثر</button>
-      <p class="fine">اگر گزیده‌ای انتخاب نشده باشد، کل اثر به حفظ افزوده می‌شود.</p>
       {% if merge_targets and not pick %}
         <details>
           <summary>افزودن گزیده به نسخهٔ موجود</summary>

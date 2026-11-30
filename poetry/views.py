@@ -74,6 +74,7 @@ def poem_list(request, slug=None):
         in_memorization=Exists(MemorizationItem.objects.filter(owner=request.user, poem_id=OuterRef('pk'))),
         has_favorite=Exists(FavoriteVerse.objects.filter(owner=request.user, verse__poem_id=OuterRef('pk'))),
     )
+    house_summary = poems.aggregate(poets=Count('poet_name', distinct=True))
     page = Paginator(poems, 20).get_page(request.GET.get('page'))
     portraits = list(TreasuryBook.objects.exclude(portrait='').only('slug', 'author', 'portrait'))
     by_slug = {book.slug: book for book in portraits}
@@ -82,7 +83,7 @@ def poem_list(request, slug=None):
         book = by_slug.get(poem.treasury_book_slug) or by_author.get(search_text(poem.poet_name))
         poem.poet_portrait = book.portrait if book else ''
     return render(request, 'poetry/list.html', {
-        'page': page,
+        'page': page, 'house_summary': house_summary,
         'tag': tag, 'archived': archived, 'poet': poet, 'query': query, 'sort': sort,
         'active_topics': active_topics, 'active_topic_slugs': {topic.slug for topic in active_topics},
         'topic_choices': topic_choices,

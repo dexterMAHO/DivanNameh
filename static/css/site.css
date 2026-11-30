@@ -2243,3 +2243,114 @@ input[type=file]::file-selector-button {
 
 /* Compact action links keep the same target size as icon buttons. */
 a.icon-button { display: inline-flex; align-items: center; justify-content: center; min-block-size: 2.75rem; vertical-align: middle; text-decoration: none; }
+
+/* The poetry house becomes a gallery of personal manuscript leaves. */
+.house-gallery { --house-paper-edge: 6px; }
+.house-gallery-hero { position: relative; isolation: isolate; overflow: hidden; padding: clamp(2rem, 5vw, 3.5rem) 1.5rem; border: 1px solid var(--color-border); border-radius: 1.5rem; background: radial-gradient(ellipse at 50% 0, var(--color-primary-soft), transparent 75%), var(--color-surface); }
+.house-gallery-hero::before { content: ''; position: absolute; inset: .65rem; border: 1px solid var(--color-border); border-radius: 1rem; z-index: -1; pointer-events: none; }
+.house-kicker { color: var(--color-primary); font-size: var(--text-sm); }
+.house-gallery .house-heading h1 { font: 700 clamp(3rem, 7vw, 4.5rem)/1.3 var(--font-poem-heading); }
+.house-hero-description { color: var(--color-muted-foreground); max-inline-size: 32rem; overflow-wrap: anywhere; }
+.house-context { font-size: var(--text-sm); color: var(--color-primary); overflow-wrap: anywhere; }
+.house-hero-numbers { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-4); margin-block: var(--space-3); }
+.house-gallery .house-count { border-radius: .75rem; padding: var(--space-1) var(--space-4); background: var(--color-background); }
+.house-gallery .house-count strong { font: 700 2.75rem/1.3 var(--font-poem-heading); }
+.house-poet-count { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); text-decoration: none; }
+.house-poet-count strong { font: 700 2rem/1.4 var(--font-poem-heading); color: var(--color-primary); }
+.house-poet-count .icon { inline-size: 1rem; block-size: 1rem; color: var(--color-primary); }
+.house-hero-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-4); }
+.house-discover-link { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 44px; font-size: var(--text-sm); text-decoration: none; }
+.house-discover-link .icon { color: var(--color-primary); }
+.house-paper-art { position: absolute; inset-inline-start: 4%; top: 50%; translate: 0 -50%; inline-size: 6.5rem; block-size: 9rem; pointer-events: none; }
+.house-paper-art span { position: absolute; inset: 0; border: 1px solid var(--color-control-border); border-radius: .25rem .8rem .8rem .25rem; background: var(--color-surface); box-shadow: var(--shadow-card); }
+.house-paper-art span:nth-child(1) { transform: rotate(-16deg); background: var(--color-surface-muted); }
+.house-paper-art span:nth-child(2) { transform: rotate(-7deg); background: var(--color-primary-soft); }
+.house-paper-art span:nth-child(3) { display: grid; place-items: center; border-inline-start: 6px solid var(--color-primary); transform: rotate(4deg); }
+.house-paper-art .icon { inline-size: 2.5rem; block-size: 2.5rem; color: var(--color-primary); }
+.house-paths { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-3); margin-block: var(--space-6); }
+.house-paths a { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); min-inline-size: 0; border: 1px solid var(--color-border); border-radius: .75rem; background: var(--color-surface); text-decoration: none; transition: border-color var(--duration-control), background var(--duration-control); }
+.house-paths a:is(:hover, :focus-visible) { border-color: var(--color-primary); background: var(--color-primary-soft); }
+.house-path-icon { flex: none; display: grid; place-items: center; inline-size: 2.25rem; block-size: 2.25rem; border-radius: .6rem; color: var(--color-primary); background: var(--color-primary-soft); }
+.house-paths strong { display: block; font-size: var(--text-sm); }
+.house-paths small { display: block; color: var(--color-muted-foreground); font-size: var(--text-xs); }
+.house-finder { padding: var(--space-6); border: 1px solid var(--color-border); border-radius: 1rem; background: var(--color-surface); }
+.house-finder-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-4); margin-block-end: var(--space-4); }
+.house-finder-top h2 { margin: 0; font: 700 1.75rem/1.4 var(--font-poem-heading); }
+.house-finder-top .eyebrow { font-size: var(--text-xs); }
+.house-view-tabs { border-radius: var(--radius-pill); }
+.house-view-tabs a { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); }
+.house-gallery .house-search { display: grid; grid-template-columns: minmax(0, 1fr) minmax(9rem, .4fr) 3rem; gap: var(--space-4); align-items: end; margin: 0; border: 0; }
+.house-search-field, .house-sort-field { min-inline-size: 0; }
+.house-search label { font-size: var(--text-sm); }
+.house-search-field > div { position: relative; }
+.house-search-field > div > .icon { position: absolute; inset-inline-start: .9rem; top: 50%; translate: 0 -50%; color: var(--color-muted-foreground); pointer-events: none; }
+.house-search-field input { padding-inline-start: 2.75rem; }
+.house-gallery .house-search-submit { inline-size: 3rem; block-size: 3rem; border-radius: .6rem; background: var(--color-primary); color: var(--color-on-primary); }
+.house-search .library-topics { grid-column: 1 / -1; border-block-start: 1px dashed var(--color-border); padding-block-start: var(--space-3); }
+.house-search .library-topics summary { min-block-size: 44px; font-size: var(--text-sm); }
+.house-search .library-topics fieldset { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: var(--space-2) 0; padding: var(--space-3); border-color: var(--color-border); border-radius: .5rem; }
+.house-search .library-topics label { display: inline-flex; gap: var(--space-2); align-items: center; min-block-size: 44px; padding-inline: var(--space-3); margin: 0; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-background); }
+.house-search .library-topics label:has(:checked) { border-color: var(--color-primary); background: var(--color-primary-soft); }
+.house-active-filters { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); padding-block-start: var(--space-4); margin-block: var(--space-4) 0; border-block-start: 1px solid var(--color-border); font-size: var(--text-sm); }
+.house-results-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-block: var(--space-8) var(--space-4); }
+.house-results-heading h2 { margin: 0; font: 700 1.8rem/1.4 var(--font-poem-heading); }
+.house-results-heading > span { color: var(--color-muted-foreground); font-size: var(--text-sm); }
+.house-gallery .house-leaves { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); }
+.house-gallery .house-manuscript { padding: var(--space-6); padding-inline-start: calc(var(--space-6) + var(--house-paper-edge)); border: 1px solid var(--color-border); border-radius: .4rem 1rem 1rem .4rem; border-inline-start: var(--house-paper-edge) solid var(--color-primary); background: var(--color-surface); box-shadow: 0 4px 0 -1px var(--color-background), 0 5px 0 -1px var(--color-border); transition: border-color var(--duration-control), box-shadow var(--duration-control); }
+.house-manuscript:focus-within, .house-manuscript:hover { border-color: var(--color-primary); box-shadow: var(--shadow-card); }
+.house-leaf-top { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); margin-block-end: var(--space-4); font-size: var(--text-xs); color: var(--color-muted-foreground); }
+.house-form-label { border: 1px solid var(--color-border); border-radius: var(--radius-pill); padding: .1rem .65rem; }
+.house-gallery .house-card-top { flex-wrap: nowrap; gap: var(--space-3); }
+.house-gallery .house-poet-seal { inline-size: 3.25rem; block-size: 3.25rem; box-shadow: 0 0 0 3px var(--color-primary-soft); font-family: var(--font-poem-heading); }
+.house-author-name { display: grid; flex: 1; min-inline-size: 0; }
+.house-author-name > span { font-size: var(--text-xs); color: var(--color-muted-foreground); }
+.house-author-name strong { font-size: var(--text-sm); color: var(--color-foreground); overflow-wrap: anywhere; }
+.house-gallery .house-verse-count { margin: 0; white-space: nowrap; }
+.house-gallery .house-manuscript h2 { margin-block: var(--space-4); font: 700 1.85rem/1.5 var(--font-poem-heading); min-block-size: 2.75rem; }
+.house-manuscript h2 a { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.house-gallery .house-poem-window { block-size: 13rem; min-block-size: 0; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--space-3); padding: var(--space-4); border-radius: .6rem; border: 1px solid var(--color-border); box-shadow: none; background: linear-gradient(0deg, var(--color-primary-soft), transparent 45%), var(--color-background); }
+.house-preview-caption { justify-self: center; font: 400 1.2rem/1.4 var(--font-poem-heading); color: var(--color-muted-foreground); }
+.house-gallery .house-poem-window .excerpt { display: block; align-self: center; max-block-size: 100%; margin: 0; padding-inline: .25rem; overflow: auto; font-size: 1.25rem; line-height: 2.2; scrollbar-gutter: auto; }
+.house-gallery .house-poem-window .excerpt.modern-text { display: block; text-align: left; line-height: 1.5; padding-block: var(--space-2); }
+.house-gallery .house-card-badges { justify-content: center; gap: var(--space-2); }
+.house-gallery .house-card-badges > span { inline-size: 1.8rem; block-size: 1.8rem; background: var(--color-surface); box-shadow: none; }
+.house-gallery .house-card-badges .icon { inline-size: 1rem; block-size: 1rem; }
+.house-gallery .house-window-star.is-favorite { border-color: var(--color-primary); color: var(--color-primary); }
+.house-leaf-tags { flex-wrap: nowrap; min-block-size: 2.5rem; max-inline-size: 100%; overflow-x: auto; padding-block: var(--space-1); }
+.house-leaf-tags .chip { flex: none; font-size: var(--text-xs); }
+.house-untagged { color: var(--color-muted-foreground); font-size: var(--text-xs); }
+.house-untagged .icon { inline-size: .9rem; block-size: .9rem; }
+.house-gallery .house-card-footer { margin-block-start: var(--space-3); padding-block-start: var(--space-4); border-block-start-style: solid; }
+.house-origin { display: inline-flex; gap: var(--space-1); align-items: center; font-size: var(--text-xs); }
+.house-origin .icon { inline-size: .9rem; block-size: .9rem; }
+.house-read-link { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 44px; padding-inline: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-pill); text-decoration: none; color: var(--color-primary); background: var(--color-primary-soft); font-size: var(--text-sm); }
+.house-gallery .house-pagination { border-radius: 1rem; padding: var(--space-4); margin-block: var(--space-8); box-shadow: none; }
+.house-gallery-end { display: flex; align-items: center; justify-content: center; gap: var(--space-4); color: var(--color-primary); inline-size: min(16rem, 100%); margin: var(--space-8) auto; }
+.house-gallery-end span { flex: 1; block-size: 1px; background: var(--color-border); }
+.house-gallery .house-empty { grid-column: 1 / -1; display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-10) var(--space-4); border: 1px dashed var(--color-control-border); border-radius: 1rem; background: var(--color-surface); }
+.house-empty h2, .house-empty p { margin: 0; text-align: center; }
+.house-empty p { max-inline-size: 28rem; color: var(--color-muted-foreground); }
+.house-empty .actions { justify-content: center; flex-wrap: wrap; margin-block-start: var(--space-3); }
+.house-empty-art { position: relative; inline-size: 5rem; block-size: 6rem; margin-block: var(--space-4); }
+.house-empty-art span { position: absolute; inset: 0; border: 1px solid var(--color-border); border-radius: .4rem; background: var(--color-primary-soft); transform: rotate(-10deg); }
+.house-empty-art span:last-child { display: grid; place-items: center; background: var(--color-surface); border-inline-start: 4px solid var(--color-primary); transform: rotate(5deg); }
+.house-empty-art .icon { inline-size: 2rem; block-size: 2rem; color: var(--color-primary); }
+@media (max-width: 1100px) { .house-paths { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .house-paper-art { display: none; } }
+@media (max-width: 640px) {
+  .house-gallery-hero { padding: 1.75rem 1.25rem; }
+  .house-paths { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+  .house-paths a { gap: var(--space-2); padding: var(--space-3); }
+  .house-paths a:last-child { grid-column: 1 / -1; }
+  .house-paths small { font-size: .75rem; }
+  .house-finder { padding: var(--space-4); }
+  .house-gallery .house-search { grid-template-columns: minmax(0, 1fr) 3rem; gap: var(--space-3); }
+  .house-search-field { grid-column: 1 / -1; }
+  .house-sort-field { grid-column: 1; }
+  .house-gallery .house-leaves { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+  .house-gallery .house-manuscript { padding: var(--space-4); padding-inline-start: calc(var(--space-4) + var(--house-paper-edge)); }
+  .house-gallery .house-poem-window { block-size: 13rem; }
+  .house-hero-actions .primary { inline-size: 100%; justify-content: center; }
+}
+.house-active-filters > span { min-inline-size: 0; overflow-wrap: anywhere; }
+.house-paths a > span:last-child { min-inline-size: 0; overflow-wrap: anywhere; }

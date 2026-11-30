@@ -2,70 +2,43 @@
 {% load persian %}
 {% block title %}خانه اشعار{% endblock %}
 {% block content %}
-<div class="poem-house">
-<header class="house-heading">
+<div class="poem-house house-gallery">
+<header class="house-heading house-gallery-hero">
+  <div class="house-paper-art" aria-hidden="true"><span></span><span></span><span>{% include 'components/icon.html' with name='book' %}</span></div>
+  <span class="house-kicker">دفتر شخصیِ واژه‌ها</span>
   <h1>خانه اشعار</h1>
-  {% if tag %}<p class="muted">شعرهای «{{ tag.name }}»</p>{% elif poet %}<p class="muted">شعرهای «{{ poet }}»</p>{% elif archived %}<p class="muted">آرشیو اشعار</p>{% endif %}
-  <div class="house-count"><span>خانه</span><strong>{{ page.paginator.count|persian }}</strong><span>شعر</span></div>
+  <p class="house-hero-description">شعرهایی که انتخاب کرده‌اید، اینجا خانه دارند.</p>
+  {% if tag %}<p class="house-context">در حال خواندن موضوع «{{ tag.name }}»</p>{% elif poet %}<p class="house-context">از دفترِ {{ poet }}</p>{% elif archived %}<p class="house-context">برگ‌های بایگانی‌شدهٔ شما</p>{% endif %}
+  <div class="house-hero-numbers"><div class="house-count"><span>خانه</span><strong>{{ page.paginator.count|persian }}</strong><span>شعر</span></div><a class="house-poet-count" href="{% url 'poets' %}"><strong>{{ house_summary.poets|persian }}</strong><span>شاعر در خانه</span>{% include 'components/icon.html' with name='pen' %}</a></div>
+  <div class="house-hero-actions"><a class="button primary" href="{% url 'poem-new' %}">{% include 'components/icon.html' with name='plus' %} افزودن شعر</a><a class="house-discover-link" href="{% url 'discover' %}">{% include 'components/icon.html' with name='compass' %} شعری تازه پیدا کنید {% include 'components/icon.html' with name='arrow' %}</a></div>
 </header>
-<nav class="toolbar house-toolbar" aria-label="بخش‌های خانه اشعار">
-  <div class="tabs">
-    <a href="{% querystring archived=None page=None %}" {% if not archived %}aria-current="page"{% endif %}>شعرهای فعال</a>
-    <a href="{% querystring archived=1 page=None %}" {% if archived %}aria-current="page"{% endif %}>آرشیو</a>
-  </div>
-  <div class="actions house-shortcuts">
-    <a href="{% url 'tags' %}">{% include 'components/icon.html' with name='tag' %}موضوع‌ها</a>
-    <a href="{% url 'poets' %}">{% include 'components/icon.html' with name='pen' %}شاعرنشین</a>
-    <a href="{% url 'collections' %}">{% include 'components/icon.html' with name='book' %}مجموعه‌ها</a>
-    <a href="{% url 'library-transfer' %}">{% include 'components/icon.html' with name='arrow' %}ورود و خروج فایل</a>
-    <a href="{% url 'edit-history' %}">{% include 'components/icon.html' with name='repeat' %}درخواست‌های ویرایش</a>
-  </div>
+<nav class="house-paths" aria-label="بخش‌های خانه اشعار">
+  <a href="{% url 'tags' %}"><span class="house-path-icon">{% include 'components/icon.html' with name='tag' %}</span><span><strong>موضوع‌ها</strong><small>حال‌وهوای شعرها</small></span></a>
+  <a href="{% url 'poets' %}"><span class="house-path-icon">{% include 'components/icon.html' with name='pen' %}</span><span><strong>شاعرنشین</strong><small>به نامِ شاعر</small></span></a>
+  <a href="{% url 'collections' %}"><span class="house-path-icon">{% include 'components/icon.html' with name='book' %}</span><span><strong>مجموعه‌ها</strong><small>کنار هم، به سلیقهٔ شما</small></span></a>
+  <a href="{% url 'library-transfer' %}"><span class="house-path-icon">{% include 'components/icon.html' with name='download' %}</span><span><strong>ورود و خروج فایل</strong><small>شعرها را همراه ببرید</small></span></a>
+  <a href="{% url 'edit-history' %}"><span class="house-path-icon">{% include 'components/icon.html' with name='repeat' %}</span><span><strong>ویرایش‌ها</strong><small>پیگیری تغییرهای شما</small></span></a>
 </nav>
-<form class="panel inline-form house-search" method="get">
-  {% if archived %}<input type="hidden" name="archived" value="1">{% endif %}
-  {% if poet %}<input type="hidden" name="poet" value="{{ poet }}">{% endif %}
-  <div>
-    <label for="library-search">عنوان، شاعر یا بخشی از شعر</label>
-    <input id="library-search" type="search" name="q" value="{{ query }}" maxlength="120">
-  </div>
-  <div>
-    <label for="library-sort">ترتیب</label>
-    <select id="library-sort" name="sort">
-      <option value="">آخرین تغییر</option>
-      <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>قدیمی‌ترین ثبت</option>
-      <option value="title" {% if sort == 'title' %}selected{% endif %}>عنوان</option>
-      <option value="poet" {% if sort == 'poet' %}selected{% endif %}>شاعر</option>
-    </select>
-  </div>
-  {% if topic_choices %}
-    <details class="library-topics"{% if active_topics %} open{% endif %}>
-      <summary>فیلتر موضوع‌ها</summary>
-      <fieldset><legend>شعر دارای همهٔ موضوع‌های انتخابی</legend>
-        {% for topic in topic_choices %}<label><input type="checkbox" name="topic" value="{{ topic.slug }}" {% if topic.slug in active_topic_slugs %}checked{% endif %}> {{ topic.name }}</label>{% endfor %}
-      </fieldset>
-    </details>
-  {% endif %}
-  <button type="submit" class="icon-button" aria-label="جست‌وجوی اشعار" title="جست‌وجوی اشعار">{% include 'components/icon.html' with name='search' %}</button>
-</form>
-{% if query or tag or poet or active_topics %}
-<p class="filter-summary">نتایج {% if query %}«{{ query }}»{% endif %}{% if poet %} · {{ poet }}{% endif %}{% if tag %} · {{ tag.name }}{% endif %}
-  {% for topic in active_topics %} · {{ topic.name }}{% endfor %}
-  <a href="{% url 'poems' %}{% if archived %}?archived=1{% endif %}">{% include 'components/icon.html' with name='close' %} پاک‌کردن پالایه‌ها</a>
-</p>
-{% endif %}
-<div class="card-grid">
-  {% for poem in page %}
-    {% include 'components/house_poem_card.html' %}
+<section class="house-finder" aria-labelledby="house-finder-title">
+  <div class="house-finder-top"><div><span class="eyebrow">هر واژه، یک نشانی</span><h2 id="house-finder-title">در میان شعرها</h2></div><nav class="tabs house-view-tabs" aria-label="نمایش شعرهای فعال یا آرشیو"><a href="{% querystring archived=None page=None %}" {% if not archived %}aria-current="page"{% endif %}>{% include 'components/icon.html' with name='book' %} فعال</a><a href="{% querystring archived=1 page=None %}" {% if archived %}aria-current="page"{% endif %}>{% include 'components/icon.html' with name='archive' %} آرشیو</a></nav></div>
+  <form class="house-search" method="get" role="search" aria-label="جست‌وجوی خانه اشعار">
+    {% if archived %}<input type="hidden" name="archived" value="1">{% endif %}
+    {% if poet %}<input type="hidden" name="poet" value="{{ poet }}">{% endif %}
+    <div class="house-search-field"><label for="library-search">عنوان، شاعر یا بخشی از شعر</label><div>{% include 'components/icon.html' with name='search' %}<input id="library-search" type="search" name="q" value="{{ query }}" maxlength="120" placeholder="یک نام، یک واژه یا یک مصرع…"></div></div>
+    <div class="house-sort-field"><label for="library-sort">چینش برگ‌ها</label><select id="library-sort" name="sort"><option value="">آخرین تغییر</option><option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>قدیمی‌ترین ثبت</option><option value="title" {% if sort == 'title' %}selected{% endif %}>عنوان</option><option value="poet" {% if sort == 'poet' %}selected{% endif %}>شاعر</option></select></div>
+    <button type="submit" class="icon-button house-search-submit" aria-label="جست‌وجوی اشعار" title="جست‌وجوی اشعار">{% include 'components/icon.html' with name='search' %}</button>
+    {% if topic_choices %}<details class="library-topics"{% if active_topics %} open{% endif %}><summary>{% include 'components/icon.html' with name='tag' %} موضوع‌ها {% if active_topics %}<span class="chip">{{ active_topics|length|persian }}</span>{% endif %}</summary><fieldset><legend>شعر دارای همهٔ موضوع‌های انتخابی</legend>{% for topic in topic_choices %}<label><input type="checkbox" name="topic" value="{{ topic.slug }}" {% if topic.slug in active_topic_slugs %}checked{% endif %}> {{ topic.name }}</label>{% endfor %}</fieldset></details>{% endif %}
+  </form>
+  {% if query or tag or poet or active_topics %}<div class="filter-summary house-active-filters"><span>{% include 'components/icon.html' with name='search' %} نتایج {% if query %}«{{ query }}»{% endif %}{% if poet %} · {{ poet }}{% endif %}{% if tag %} · {{ tag.name }}{% endif %}{% for topic in active_topics %} · {{ topic.name }}{% endfor %}</span><a href="{% url 'poems' %}{% if archived %}?archived=1{% endif %}">{% include 'components/icon.html' with name='close' %} پاک‌کردن پالایه‌ها</a></div>{% endif %}
+</section>
+<div class="house-results-heading"><h2>{% if archived %}برگ‌های بایگانی{% else %}برگ‌های این خانه{% endif %}</h2>{% if page.paginator.count %}<span>{{ page.start_index|persian }} تا {{ page.end_index|persian }} از {{ page.paginator.count|persian }} شعر</span>{% endif %}</div>
+<div class="card-grid house-leaves">
+  {% for poem in page %}{% include 'components/house_poem_card.html' %}
   {% empty %}
-    <section class="empty">
-      <h2>شعری در این نما پیدا نشد.</h2>
-      {% if query %}<a href="{% querystring q=None page=None %}">{% include 'components/icon.html' with name='close' %} برداشتن عبارت جست‌وجو</a>
-      {% elif archived %}<a href="{% querystring archived=None page=None %}">شعرهای فعال</a>
-      {% elif tag %}<a href="{% url 'poems' %}">انتخاب شعر و افزودن موضوع در ویرایش</a>
-      {% else %}<a href="{% url 'poem-new' %}">{% include 'components/icon.html' with name='plus' %} افزودن شعر</a>{% endif %}
-    </section>
+    <section class="empty house-empty"><div class="house-empty-art" aria-hidden="true"><span></span><span>{% include 'components/icon.html' with name='book' %}</span></div><span class="eyebrow">جا برای یک برگ تازه هست</span><h2>{% if query or tag or poet or active_topics %}شعری در این نما پیدا نشد.{% elif archived %}هنوز برگی بایگانی نشده است.{% else %}خانه با اولین شعر جان می‌گیرد.{% endif %}</h2><p>{% if query or tag or poet or active_topics %}نام یا واژه‌ای دیگر را امتحان کنید، یا پالایه‌ها را بردارید.{% elif archived %}شعرهایی که بایگانی می‌کنید، اینجا منتظر شما می‌مانند.{% else %}شعری بنویسید یا از گنجینهٔ فارسی برای خانه‌تان انتخاب کنید.{% endif %}</p><div class="actions">{% if query or tag or poet or active_topics %}<a class="button" href="{% url 'poems' %}{% if archived %}?archived=1{% endif %}">{% include 'components/icon.html' with name='close' %} پاک‌کردن پالایه‌ها</a>{% elif archived %}<a class="button" href="{% querystring archived=None page=None %}">{% include 'components/icon.html' with name='book' %} شعرهای فعال</a>{% else %}<a class="button primary" href="{% url 'poem-new' %}">{% include 'components/icon.html' with name='plus' %} افزودن شعر</a><a class="button" href="{% url 'discover' %}">{% include 'components/icon.html' with name='compass' %} کشف شعر</a>{% endif %}</div></section>
   {% endfor %}
 </div>
 {% include 'components/house_pagination.html' %}
+<div class="house-gallery-end" aria-hidden="true"><span></span>{% include 'components/icon.html' with name='book' %}<span></span></div>
 </div>
 {% endblock %}

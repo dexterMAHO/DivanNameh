@@ -1,3 +1,4 @@
+import {icon} from './icons.js';
 import {verseElement} from './api.js';
 
 const editor = document.getElementById('poem-editor');
@@ -41,7 +42,10 @@ function renumber() {
     const remove = row.querySelector('.remove-row');
     if (remove) {
       remove.hidden = index < minimum;
-      remove.textContent = 'حذف ردیف ' + number;
+      const label = 'حذف ردیف ' + number;
+      remove.replaceChildren(icon('trash'));
+      remove.setAttribute('aria-label', label);
+      remove.title = label;
     }
   });
 }
@@ -66,7 +70,7 @@ function addRow(first = '', second = '') {
   });
   const remove = document.createElement('button');
   remove.type = 'button';
-  remove.className = 'remove-row text-button';
+  remove.className = 'remove-row icon-button';
   row.append(remove);
   rows.append(row);
   return row;
@@ -236,7 +240,7 @@ add.addEventListener('click', () => {
   row.querySelector('input').focus();
 });
 rows.addEventListener('click', event => {
-  if (!event.target.matches('.remove-row')) return;
+  if (!event.target.closest('.remove-row')) return;
   const row = event.target.closest('.verse-input');
   const next = row.nextElementSibling || row.previousElementSibling;
   row.remove();

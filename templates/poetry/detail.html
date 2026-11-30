@@ -32,7 +32,7 @@
   </div>
   <div class="poem-colophon"><span>{{ poem.verses.all|length|persian }} {% if poem.line_layout %}سطر{% else %}بیت{% endif %}</span><span>ستارهٔ کنار متن، شاه‌بیت را ثبت می‌کند.</span></div>
 </article>
-<p><a class="button" href="{% url 'share-library' poem.pk %}">اشتراک شعر یا گزیده</a></p>
+<p><a class="button" href="{% url 'share-library' poem.pk %}">{% include 'components/icon.html' with name='share' %} اشتراک شعر یا گزیده</a></p>
 {% include 'poetry/copy_tools.html' with has_selection=True %}
 {% include 'poetry/memorize_tools.html' %}
 {% if origin_entry %}
@@ -61,11 +61,11 @@
 {% endif %}
 {% if poem.notes %}<section class="panel"><span class="eyebrow">یادداشت شخصی</span><h2>حاشیهٔ دفتر</h2><div class="notes">{{ poem.notes|linebreaksbr }}</div></section>{% endif %}
 <div class="reading-tools">
-  {% if edit_request.status != 'pending' %}<a class="button quiet" href="{% url 'poem-edit' poem.pk %}">ویرایش شعر</a>{% endif %}
-  {% if poem.source_url %}<a class="inline-link" href="{{ poem.source_url }}" rel="noopener noreferrer" target="_blank">مشاهدهٔ منبع شعر</a>{% endif %}
+  {% if edit_request.status != 'pending' %}<a class="button quiet" href="{% url 'poem-edit' poem.pk %}">{% include 'components/icon.html' with name='pen' %} ویرایش شعر</a>{% endif %}
+  {% if poem.source_url %}<a class="inline-link" href="{{ poem.source_url }}" rel="noopener noreferrer" target="_blank">{% include 'components/icon.html' with name='external-link' %} مشاهدهٔ منبع شعر</a>{% endif %}
   {% if poem.archived_at %}
   <form method="post" action="{% url 'poem-restore' poem.pk %}">
-    {% csrf_token %}<button class="quiet">بازگردانی به کتابخانه</button>
+    {% csrf_token %}<button class="quiet">{% include 'components/icon.html' with name='undo' %} بازگردانی به کتابخانه</button>
   </form>
   {% else %}
   <details class="archive-options">
@@ -73,7 +73,7 @@
     <p class="fine">شعر به آرشیو منتقل می‌شود و می‌توانید آن را بازگردانید.</p>
     <form method="post" action="{% url 'poem-archive' poem.pk %}">
       {% csrf_token %}{% include 'components/action_password.html' with operation_required=True %}
-      <button>انتقال به آرشیو</button>
+      <button>{% include 'components/icon.html' with name='archive' %} انتقال به آرشیو</button>
     </form>
   </details>
   {% endif %}

@@ -1,8 +1,8 @@
 {% load persian %}
 {% if page.has_other_pages %}
 <nav class="pagination" aria-label="صفحه‌بندی">
-  {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">صفحهٔ قبل</a>{% endif %}
+  {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}" aria-label="صفحهٔ قبل" title="صفحهٔ قبل" class="icon-button">{% include 'components/icon.html' with name='arrow-right' %}</a>{% endif %}
   <span>{{ page.number|persian }} از {{ page.paginator.num_pages|persian }}</span>
-  {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">صفحهٔ بعد</a>{% endif %}
+  {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}" aria-label="صفحهٔ بعد" title="صفحهٔ بعد" class="icon-button">{% include 'components/icon.html' with name='arrow' %}</a>{% endif %}
 </nav>
 {% endif %}

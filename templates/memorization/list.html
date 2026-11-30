@@ -41,12 +41,12 @@
       {% if not item.poem.archived_at %}
         <form action="{% if item.status == 'active' %}{% url 'item-pause' item.pk %}{% else %}{% url 'item-resume' item.pk %}{% endif %}" method="post">
           {% csrf_token %}<input type="hidden" name="return_query" value="{% querystring %}">
-          <button>{% if item.status == 'active' %}توقف مرور{% else %}فعال‌سازی{% endif %}</button>
+          <button class="icon-button" aria-label="{% if item.status == 'active' %}توقف مرور{% else %}فعال‌سازی مرور{% endif %} {{ item.poem.display_title }}" title="{% if item.status == 'active' %}توقف مرور{% else %}فعال‌سازی مرور{% endif %}">{% if item.status == 'active' %}{% include 'components/icon.html' with name='pause' %}{% else %}{% include 'components/icon.html' with name='play' %}{% endif %}</button>
         </form>
       {% endif %}
       <form action="{% url 'item-delete' item.pk %}" method="post">
         {% csrf_token %}<input type="hidden" name="return_query" value="{% querystring %}">
-        <button class="text-button">حذف کارت</button>
+        <button class=" icon-button" aria-label="حذف کارت" title="حذف کارت">{% include 'components/icon.html' with name='trash' %}</button>
       </form>
     </div>
   </article>

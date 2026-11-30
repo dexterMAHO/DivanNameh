@@ -8,7 +8,7 @@
     {% csrf_token %}
     <input type="hidden" name="confirm" value="yes">
     {% if return_query %}<input type="hidden" name="return_query" value="{{ return_query }}">{% endif %}
-    <button class="primary">تأیید حذف</button>
+    <button class="primary">{% include 'components/icon.html' with name='trash' %} تأیید حذف</button>
     <a href="{{ cancel_url }}">انصراف</a>
   </form>
 </section>

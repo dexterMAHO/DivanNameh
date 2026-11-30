@@ -8,8 +8,8 @@
   <p>JSON برای انتقال شعرها، موضوع‌ها، شاه‌بیت‌ها، کارت‌های حفظ و تاریخچهٔ مرور است. Markdown نسخهٔ قابل خواندن شعرها و یادداشت‌هاست.</p>
   <p class="fine">تنظیمات حساب و مجموعه‌ها در این خروجی قرار نمی‌گیرند.</p>
   <div class="actions">
-    <a class="button" href="{% url 'library-export' 'json' %}">دریافت JSON</a>
-    <a class="button" href="{% url 'library-export' 'md' %}">دریافت Markdown</a>
+    <a class="button" href="{% url 'library-export' 'json' %}">{% include 'components/icon.html' with name='download' %} دریافت JSON</a>
+    <a class="button" href="{% url 'library-export' 'md' %}">{% include 'components/icon.html' with name='download' %} دریافت Markdown</a>
   </div>
 </section>
 <section class="panel">
@@ -17,7 +17,7 @@
   <p class="fine">فایل JSON دیوان‌نامه تا ۱۶ مگابایت و ۱۰۰۰ شعر. پیش‌نمایش تا ۳۰ دقیقه معتبر است.</p>
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}{{ form.file.as_field_group }}
-    <button name="action" value="preview">بررسی فایل</button>
+    <button name="action" value="preview">{% include 'components/icon.html' with name='eye' %} بررسی فایل</button>
   </form>
 </section>
 {% if staged %}
@@ -35,8 +35,8 @@
       <input type="hidden" name="revision" value="{{ revision }}">
       {% if variants %}<label><input type="checkbox" name="include_variants" value="yes"> نسخه‌های هم‌نام را جداگانه وارد کن</label>{% endif %}
       <div class="actions">
-        <button class="primary" name="action" value="apply">تأیید و ورود</button>
-        <button name="action" value="discard">پاک‌کردن پیش‌نمایش</button>
+        <button class="primary" name="action" value="apply">{% include 'components/icon.html' with name='upload' %} تأیید و ورود</button>
+        <button name="action" value="discard">{% include 'components/icon.html' with name='close' %} پاک‌کردن پیش‌نمایش</button>
       </div>
     </form>
   </section>

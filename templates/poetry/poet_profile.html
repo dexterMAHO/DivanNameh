@@ -2,7 +2,7 @@
 {% load persian %}
 {% block title %}{{ poet_name }} | شاعرنشین{% endblock %}
 {% block content %}
-<a class="inline-link" href="{% url 'poets' %}">بازگشت به شاعرنشین</a>
+<a class="inline-link" href="{% url 'poets' %}">{% include 'components/icon.html' with name='arrow-right' %} بازگشت به شاعرنشین</a>
 <header class="poet-profile-hero">
   <div class="poet-profile-art">{% if profile %}{% include 'components/poet_portrait.html' with book=profile size='large' %}{% else %}<span class="poet-profile-monogram" aria-hidden="true">{{ poet_name|first }}</span>{% endif %}</div>
   <div><span class="eyebrow">شاعرنشین · پروفایل شاعر</span><h1>{{ poet_name }}</h1>

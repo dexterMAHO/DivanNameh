@@ -21,7 +21,7 @@
     <a class="inline-link poet-profile-link" href="{% url 'poet-profile' %}?name={{ poet.poet_name|urlencode:'' }}">دیدن پروفایل {% include 'components/icon.html' with name='arrow' %}</a>
   </article>
   {% empty %}
-  <section class="empty"><h2>شاعرنشین هنوز منتظر نخستین شاعر است.</h2><p>با افزودن شعر، پروفایل شاعر اینجا نمایش داده می‌شود.</p><a class="button" href="{% url 'poem-new' %}">افزودن شعر</a></section>
+  <section class="empty"><h2>شاعرنشین هنوز منتظر نخستین شاعر است.</h2><p>با افزودن شعر، پروفایل شاعر اینجا نمایش داده می‌شود.</p><a class="button" href="{% url 'poem-new' %}">{% include 'components/icon.html' with name='plus' %} افزودن شعر</a></section>
   {% endfor %}
 </div>
 {% include 'components/pagination.html' %}

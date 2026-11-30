@@ -15,12 +15,12 @@
   <a class="button primary academy-try" href="{% url lesson.route %}">{{ lesson.action }}</a>
 </section>
 <nav class="guide-navigation actions" aria-label="ناوبری درس">
-  {% if previous %}<a class="button" href="{% url 'guide-lesson' previous.slug %}">درس قبلی</a>{% endif %}
+  {% if previous %}<a class="button" href="{% url 'guide-lesson' previous.slug %}">{% include 'components/icon.html' with name='arrow-right' %} درس قبلی</a>{% endif %}
   <form method="post">
     {% csrf_token %}
     <button class="primary">{% if following %}تکمیل و درس بعدی{% else %}تکمیل و بازگشت به فهرست{% endif %}</button>
   </form>
-  {% if following %}<a class="text-button" href="{% url 'guide-lesson' following.slug %}">رفتن به درس بعدی</a>{% endif %}
+  {% if following %}<a class="text-button" href="{% url 'guide-lesson' following.slug %}">{% include 'components/icon.html' with name='arrow' %} رفتن به درس بعدی</a>{% endif %}
 </nav>
 </div>
 {% endblock %}

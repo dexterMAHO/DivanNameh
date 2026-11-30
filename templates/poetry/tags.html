@@ -17,7 +17,7 @@
         <label>مبدأ<select name="source" required><option value="">انتخاب کنید</option>{% for tag in tags %}<option value="{{ tag.pk }}">{{ tag.name }}</option>{% endfor %}</select></label>
         <label>مقصد<select name="target" required><option value="">انتخاب کنید</option>{% for tag in tags %}<option value="{{ tag.pk }}">{{ tag.name }}</option>{% endfor %}</select></label>
       </div>
-      <button>انتقال شعرها و ادغام</button>
+      <button>{% include 'components/icon.html' with name='arrow' %} انتقال شعرها و ادغام</button>
     </form>
   </details>
 {% endif %}
@@ -33,11 +33,11 @@
           {% csrf_token %}
           {% if tag.pk == editing.pk %}{{ edit_form.name.as_field_group }}
           {% else %}<label>نام تازه<input name="name" value="{{ tag.name }}" maxlength="60" required></label>{% endif %}
-          <button>ذخیره</button>
+          <button>{% include 'components/icon.html' with name='check' %} ذخیره</button>
         </form>
       </details>
       <form action="{% url 'tag-delete' tag.pk %}" method="post">
-        {% csrf_token %}<button class="text-button topic-delete" aria-label="حذف موضوع {{ tag.name }}">حذف موضوع</button>
+        {% csrf_token %}<button class="topic-delete icon-button" aria-label="حذف موضوع {{ tag.name }}" title="حذف موضوع">{% include 'components/icon.html' with name='trash' %}</button>
       </form>
     </article>
   {% empty %}<section class="empty topics-empty"><span class="topics-emblem" aria-hidden="true">{% include 'components/icon.html' with name='tag' %}</span><h2>جای نخستین موضوع شما اینجاست.</h2><p>از فرم بالای صفحه یک موضوع بسازید و شعرهایتان را دسته‌بندی کنید.</p></section>{% endfor %}

@@ -9,7 +9,7 @@
   <form method="post">
     {% csrf_token %}
     <label for="practice-answer">مصرع دوم</label><input type="text" id="practice-answer" name="answer" maxlength="1000" autocomplete="off">
-    <div class="actions"><button class="primary" name="intent" value="check">بررسی پاسخ</button><button name="intent" value="reveal">آشکار کردن مصرع دوم</button></div>
+    <div class="actions"><button class="primary" name="intent" value="check">{% include 'components/icon.html' with name='check' %} بررسی پاسخ</button><button name="intent" value="reveal">{% include 'components/icon.html' with name='eye' %} آشکار کردن مصرع دوم</button></div>
   </form>
 </section>
 {% endif %}
@@ -17,9 +17,9 @@
 <div class="actions">
   {% if complete_url %}<a class="button" href="{{ complete_url }}">خواندن شعر کامل</a>{% endif %}
   {% if snapshot.mode != 'practice' or revealed %}
-    <a class="button" href="{% url 'share-save' share.token %}?action=library">افزودن به دفتر من</a>
-    <a class="button primary" href="{% url 'share-save' share.token %}?action=memorize">افزودن به مرور من</a>
-    {% if snapshot.rows|length <= 2 %}<a class="button" href="{% url 'share-card' share.token %}">دریافت کارت تصویری</a>{% endif %}
+    <a class="button" href="{% url 'share-save' share.token %}?action=library">{% include 'components/icon.html' with name='flag' %} افزودن به دفتر من</a>
+    <a class="button primary" href="{% url 'share-save' share.token %}?action=memorize">{% include 'components/icon.html' with name='brain' %} افزودن به مرور من</a>
+    {% if snapshot.rows|length <= 2 %}<a class="button" href="{% url 'share-card' share.token %}">{% include 'components/icon.html' with name='download' %} دریافت کارت تصویری</a>{% endif %}
   {% endif %}
 </div>
 {% endblock %}

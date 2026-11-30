@@ -18,7 +18,7 @@
         {% for value, label in modes %}<option value="{{ value }}" {% if mode == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
       </select>
     </label>
-    <button>تغییر روش</button>
+    <button>{% include 'components/icon.html' with name='settings' %} تغییر روش</button>
   </form>
   <section class="review-card poetry-panel">
     <p class="eyebrow">{{ item.poem.poet_name }} · {{ item.scope_label|persian }}</p>

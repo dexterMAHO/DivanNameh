@@ -29,7 +29,7 @@
       <option value="practice" {% if mode == 'practice' %}selected{% endif %}>مصرع دوم را به یاد بیاور</option>
     </select><p class="fine">برای تمرین، فقط یک بیتِ دارای دو مصرع انتخاب کنید.</p></div>
     <div><label for="share-note">یادداشت همراه (اختیاری)</label><textarea id="share-note" name="note" rows="3" maxlength="280">{{ note }}</textarea></div>
-    <button class="primary" name="intent" value="preview">دیدن پیش‌نمایش</button>
+    <button class="primary" name="intent" value="preview">{% include 'components/icon.html' with name='eye' %} دیدن پیش‌نمایش</button>
   </form>
 </section>
 {% else %}

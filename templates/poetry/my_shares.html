@@ -11,7 +11,7 @@
   {% else %}
   <div class="actions">
     <a href="{% url 'share-created' share.token %}">دیدن و کپی پیوند</a>
-    <form method="post" action="{% url 'share-revoke' share.token %}">{% csrf_token %}<button>غیرفعال کردن پیوند</button></form>
+    <form method="post" action="{% url 'share-revoke' share.token %}">{% csrf_token %}<button>{% include 'components/icon.html' with name='link' %} غیرفعال کردن پیوند</button></form>
   </div>
   {% endif %}
 </article>

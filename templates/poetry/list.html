@@ -50,7 +50,7 @@
 {% if query or tag or poet or active_topics %}
 <p class="filter-summary">نتایج {% if query %}«{{ query }}»{% endif %}{% if poet %} · {{ poet }}{% endif %}{% if tag %} · {{ tag.name }}{% endif %}
   {% for topic in active_topics %} · {{ topic.name }}{% endfor %}
-  <a href="{% url 'poems' %}{% if archived %}?archived=1{% endif %}">پاک‌کردن پالایه‌ها</a>
+  <a href="{% url 'poems' %}{% if archived %}?archived=1{% endif %}">{% include 'components/icon.html' with name='close' %} پاک‌کردن پالایه‌ها</a>
 </p>
 {% endif %}
 <div class="card-grid">
@@ -59,10 +59,10 @@
   {% empty %}
     <section class="empty">
       <h2>شعری در این نما پیدا نشد.</h2>
-      {% if query %}<a href="{% querystring q=None page=None %}">برداشتن عبارت جست‌وجو</a>
+      {% if query %}<a href="{% querystring q=None page=None %}">{% include 'components/icon.html' with name='close' %} برداشتن عبارت جست‌وجو</a>
       {% elif archived %}<a href="{% querystring archived=None page=None %}">شعرهای فعال</a>
       {% elif tag %}<a href="{% url 'poems' %}">انتخاب شعر و افزودن موضوع در ویرایش</a>
-      {% else %}<a href="{% url 'poem-new' %}">افزودن شعر</a>{% endif %}
+      {% else %}<a href="{% url 'poem-new' %}">{% include 'components/icon.html' with name='plus' %} افزودن شعر</a>{% endif %}
     </section>
   {% endfor %}
 </div>

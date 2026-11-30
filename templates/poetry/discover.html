@@ -28,7 +28,7 @@
     {% if user.is_authenticated and source != 'treasury' %}<label class="discovery-filter-field"><span>{% include 'components/icon.html' with name='tag' %} موضوع در خانه اشعار</span><select name="topic"><option value="">همهٔ موضوع‌ها</option>{% for tag in topics %}<option value="{{ tag.slug }}" {% if topic == tag.slug %}selected{% endif %}>{{ tag.name }}</option>{% endfor %}</select></label>{% endif %}
   </div>
   <fieldset class="discovery-lengths"><legend>قالب و طول شعر</legend><div class="discovery-length-options"><label><input type="radio" name="length" value="" {% if not length %}checked{% endif %}><span>همهٔ شعرها</span></label>{% for value, label in length_choices %}<label><input type="radio" name="length" value="{{ value }}" {% if length == value %}checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</div><p class="fine">شعرهای ۱۵ بیتی در «همهٔ شعرها» نمایش داده می‌شوند؛ شعر نو دستهٔ جداگانه دارد.</p></fieldset>
-  <div class="discovery-filter-footer"><a href="{% url 'discover' %}">پاک‌کردن فیلترها</a><button class="primary">{% include 'components/icon.html' with name='compass' %} کشف یک شعر</button></div>
+  <div class="discovery-filter-footer"><a href="{% url 'discover' %}">{% include 'components/icon.html' with name='close' %} پاک‌کردن فیلترها</a><button class="primary">{% include 'components/icon.html' with name='compass' %} کشف یک شعر</button></div>
 </form>
 {% if source != 'treasury' %}
 <section id="discovery" class="discovery-result" tabindex="-1" aria-labelledby="personal-discovery-title">

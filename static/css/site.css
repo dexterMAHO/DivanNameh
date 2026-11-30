@@ -2240,3 +2240,6 @@ input[type=file]::file-selector-button {
 .poem-title-card .tags { margin: 0; }
 .poem-title-card .post-publisher-identity { margin-block-start: var(--space-2); }
 @media (max-width: 480px) { .poem-heading.poem-title-card { padding: 1.5rem 1rem; gap: var(--space-2); } .poem-title-emblem { inline-size: 3.25rem; block-size: 3.25rem; } }
+
+/* Compact action links keep the same target size as icon buttons. */
+a.icon-button { display: inline-flex; align-items: center; justify-content: center; min-block-size: 2.75rem; vertical-align: middle; text-decoration: none; }

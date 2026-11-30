@@ -27,9 +27,9 @@
 </div>
 {% if pick_page.has_other_pages %}
 <nav class="pagination" aria-label="صفحه‌های شعر">
-  {% if pick_page.has_previous %}<a href="{% querystring pick_page=pick_page.previous_page_number %}">قبلی</a>{% endif %}
+  {% if pick_page.has_previous %}<a href="{% querystring pick_page=pick_page.previous_page_number %}">{% include 'components/icon.html' with name='arrow-right' %} قبلی</a>{% endif %}
   <span>صفحهٔ {{ pick_page.number|persian }}</span>
-  {% if pick_page.has_next %}<a href="{% querystring pick_page=pick_page.next_page_number %}">بعدی</a>{% endif %}
+  {% if pick_page.has_next %}<a href="{% querystring pick_page=pick_page.next_page_number %}">{% include 'components/icon.html' with name='arrow' %} بعدی</a>{% endif %}
 </nav>
 {% endif %}
 {% if public_collections %}

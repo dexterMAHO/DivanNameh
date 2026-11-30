@@ -1,3 +1,4 @@
+import {icon} from './icons.js';
 import {request} from './api.js';
 
 for (const form of document.querySelectorAll('[data-discovery-action]')) {
@@ -29,7 +30,9 @@ for (const form of document.querySelectorAll('[data-discovery-action]')) {
       }
       if (button.hasAttribute('data-save-once') && !data.pending_approval) {
         button.dataset.saved = 'true';
-        button.append(' ✓');
+        button.append(icon('check'));
+        button.setAttribute('aria-label', button.textContent.trim() + '؛ اضافه شده');
+        button.title = 'اضافه شده';
       }
       if (data.target_url) {
         const link = document.createElement('a');

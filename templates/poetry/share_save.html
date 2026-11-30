@@ -9,7 +9,7 @@
     {% csrf_token %}
     <input type="hidden" name="action" value="{{ action }}">
     {% if action == 'memorize' %}{% include 'components/action_password.html' %}{% endif %}
-    <button class="primary">تأیید و ذخیره</button>
+    <button class="primary">{% include 'components/icon.html' with name='flag' %} تأیید و ذخیره</button>
   </form>
 </section>
 {% endblock %}

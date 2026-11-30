@@ -7,10 +7,10 @@
   <label for="share-url">نشانی برای فرستادن</label>
   <input id="share-url" type="url" dir="ltr" value="{{ url }}" readonly>
   <div class="actions">
-    <button type="button" data-copy-field="share-url" hidden>کپی پیوند</button>
+    <button type="button" data-copy-field="share-url" hidden>{% include 'components/icon.html' with name='copy' %} کپی پیوند</button>
     <span class="inline-status" role="status"></span>
-    <a href="{{ url }}">باز کردن پیوند</a>
-    {% if share and share.snapshot.rows|length <= 2 %}<a href="{% url 'share-card' share.token %}">دریافت کارت تصویری</a>{% endif %}
+    <a href="{{ url }}">{% include 'components/icon.html' with name='external-link' %} باز کردن پیوند</a>
+    {% if share and share.snapshot.rows|length <= 2 %}<a href="{% url 'share-card' share.token %}">{% include 'components/icon.html' with name='download' %} دریافت کارت تصویری</a>{% endif %}
     <a href="{% url 'my-shares' %}">اشتراک‌های من</a>
   </div>
 </section>

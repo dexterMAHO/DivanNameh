@@ -14,7 +14,7 @@
     {% if edit.decided_at %}<p>تصمیم <time datetime="{{ edit.decided_at|date:'c' }}">{{ edit.decided_at|date:'j F Y، H:i'|persian }}</time></p>{% endif %}
     {% if edit.status == 'rejected' %}
       <p>دلیل رد {{ edit.rejection_reason|default:'ثبت نشده است' }}</p>
-      <a class="button" href="{% url 'poem-edit' edit.poem_id %}?retry={{ edit.pk }}">اصلاح درخواست قبلی</a>
+      <a class="button" href="{% url 'poem-edit' edit.poem_id %}?retry={{ edit.pk }}">{% include 'components/icon.html' with name='pen' %} اصلاح درخواست قبلی</a>
     {% endif %}
   </section>
   <section class="panel">

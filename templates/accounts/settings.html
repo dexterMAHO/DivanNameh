@@ -49,7 +49,7 @@
       {% csrf_token %}
       <input type="hidden" name="section" value="reading">
       {{ reading_form.as_p }}
-      <button>ذخیرهٔ تنظیمات خواندن</button>
+      <button>{% include 'components/icon.html' with name='check' %} ذخیرهٔ تنظیمات خواندن</button>
     </form>
   </section>
 
@@ -60,7 +60,7 @@
     {% if recovery_code %}
       <label for="issued-recovery-code">کد بازیابی</label>
       <input id="issued-recovery-code" class="ltr-field" value="{{ recovery_code }}" readonly autocomplete="off">
-      <button type="button" data-copy-field="issued-recovery-code" hidden>کپی کد</button>
+      <button type="button" data-copy-field="issued-recovery-code" hidden>{% include 'components/icon.html' with name='copy' %} کپی کد</button>
       <p class="inline-status" role="status"></p>
     {% endif %}
     <form method="post">
@@ -77,11 +77,11 @@
       {% csrf_token %}
       <input type="hidden" name="section" value="photo">
       {{ photo_form.as_p }}
-      <button>ذخیرهٔ عکس</button>
+      <button>{% include 'components/icon.html' with name='check' %} ذخیرهٔ عکس</button>
     </form>
     {% if has_profile_photo %}
     <form action="{% url 'profile-photo-remove' %}" method="post">
-      {% csrf_token %}<button class="text-button">برداشتن عکس</button>
+      {% csrf_token %}<button class="text-button">{% include 'components/icon.html' with name='trash' %} برداشتن عکس</button>
     </form>
     {% endif %}
   </section>
@@ -93,7 +93,7 @@
       {% csrf_token %}
       <input type="hidden" name="section" value="password">
       {{ password_form.as_p }}
-      <button class="primary">{% if user.action_password %}تغییر رمز{% else %}فعال‌کردن رمز{% endif %}</button>
+      <button class="primary">{% include 'components/icon.html' with name='lock' %} {% if user.action_password %}تغییر رمز{% else %}فعال‌کردن رمز{% endif %}</button>
     </form>
   </section>
 </div>

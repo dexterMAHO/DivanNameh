@@ -17,9 +17,9 @@
         {% endif %}
         <form method="post" class="actions">
           {% csrf_token %}<input type="hidden" name="item" value="{{ item.pk }}">
-          <button name="action" value="up" {% if forloop.first %}disabled{% endif %} aria-label="بالا بردن ردیف {{ forloop.counter|persian }}">بالا</button>
-          <button name="action" value="down" {% if forloop.last %}disabled{% endif %} aria-label="پایین بردن ردیف {{ forloop.counter|persian }}">پایین</button>
-          <button name="action" value="remove" aria-label="برداشتن ردیف {{ forloop.counter|persian }} از مجموعه">برداشتن</button>
+          <button name="action" value="up" {% if forloop.first %}disabled{% endif %} aria-label="بالا بردن ردیف {{ forloop.counter|persian }}" title="بالا" class="icon-button">{% include 'components/icon.html' with name='arrow-up' %}</button>
+          <button name="action" value="down" {% if forloop.last %}disabled{% endif %} aria-label="پایین بردن ردیف {{ forloop.counter|persian }}" title="پایین" class="icon-button">{% include 'components/icon.html' with name='arrow-down' %}</button>
+          <button name="action" value="remove" aria-label="برداشتن ردیف {{ forloop.counter|persian }} از مجموعه" title="برداشتن" class="icon-button">{% include 'components/icon.html' with name='trash' %}</button>
         </form>
       </li>
     {% empty %}<li>این مجموعه هنوز خالی است.</li>{% endfor %}
@@ -39,14 +39,14 @@
         {% empty %}<p>شاه‌بیت دیگری برای افزودن نیست.</p>{% endfor %}
       </fieldset>
     </div>
-    {% if choices or favorite_choices %}<button class="primary" name="action" value="add">افزودن انتخاب‌ها</button>{% endif %}
+    {% if choices or favorite_choices %}<button class="primary" name="action" value="add">{% include 'components/icon.html' with name='plus' %} افزودن انتخاب‌ها</button>{% endif %}
   </form>
   {% include 'components/pagination.html' with page=choices %}
   {% if favorite_choices.has_other_pages %}
     <nav class="pagination" aria-label="صفحه‌بندی شاه‌بیت‌های قابل افزودن">
-      {% if favorite_choices.has_previous %}<a href="{% querystring favorite_page=favorite_choices.previous_page_number %}#collection-choices">شاه‌بیت‌های قبلی</a>{% endif %}
+      {% if favorite_choices.has_previous %}<a href="{% querystring favorite_page=favorite_choices.previous_page_number %}#collection-choices">{% include 'components/icon.html' with name='arrow-right' %} شاه‌بیت‌های قبلی</a>{% endif %}
       <span>{{ favorite_choices.number|persian }} از {{ favorite_choices.paginator.num_pages|persian }}</span>
-      {% if favorite_choices.has_next %}<a href="{% querystring favorite_page=favorite_choices.next_page_number %}#collection-choices">شاه‌بیت‌های بعدی</a>{% endif %}
+      {% if favorite_choices.has_next %}<a href="{% querystring favorite_page=favorite_choices.next_page_number %}#collection-choices">{% include 'components/icon.html' with name='arrow' %} شاه‌بیت‌های بعدی</a>{% endif %}
     </nav>
   {% endif %}
 </section>

@@ -16,7 +16,7 @@
       <input type="hidden" name="scope" value="full">
       <input type="hidden" name="return_to_poem" value="1">
       {% include 'components/action_password.html' %}
-      <button class="primary">حفظ تمام شعر</button>
+      <button class="primary">{% include 'components/icon.html' with name='brain' %} حفظ تمام شعر</button>
       <p role="status" class="inline-status"></p>
     </form>
   {% endif %}
@@ -42,7 +42,7 @@
       <p class="selection-count" role="status" id="range-selection-count"></p>
       <p class="range-preview fine"></p>
       {% include 'components/action_password.html' %}
-      <button>افزودن بازه به حفظ</button>
+      <button>{% include 'components/icon.html' with name='brain' %} افزودن بازه به حفظ</button>
       <p role="status" class="inline-status"></p>
     </form>
   </details>

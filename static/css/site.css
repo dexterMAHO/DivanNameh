@@ -2363,3 +2363,14 @@ a.icon-button { display: inline-flex; align-items: center; justify-content: cent
 }
 .house-active-filters > span { min-inline-size: 0; overflow-wrap: anywhere; }
 .house-paths a > span:last-child { min-inline-size: 0; overflow-wrap: anywhere; }
+
+/* Poetry outside the reader: snippets, editing, copying and practice answers.
+   Target the text itself so surrounding labels and controls retain the UI font. */
+.poem-text,
+input[name="hemistich_1"], input[name="hemistich_2"],
+textarea[name="bulk_text"], #post-bulk textarea[name="text"],
+#copy-output, #practice-response, #practice-answer,
+select[name="start_verse_id"], select[name="end_verse_id"] {
+  font-family: var(--font-poem);
+  font-weight: 700;
+}

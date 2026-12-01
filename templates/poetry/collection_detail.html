@@ -13,7 +13,7 @@
         {% if item.poem %}
           <a href="{{ item.poem.get_absolute_url }}">{{ item.poem.display_title }}</a> · {{ item.poem.poet_name }}
         {% else %}
-          <a href="{{ item.favorite.verse.poem.get_absolute_url }}">{{ item.favorite.verse.hemistich_1|truncatechars:90 }}</a> · شاه‌بیت
+          <a class="poem-text" href="{{ item.favorite.verse.poem.get_absolute_url }}">{{ item.favorite.verse.hemistich_1|truncatechars:90 }}</a> · شاه‌بیت
         {% endif %}
         <form method="post" class="actions">
           {% csrf_token %}<input type="hidden" name="item" value="{{ item.pk }}">
@@ -35,7 +35,7 @@
         {% empty %}<p>شعر دیگری برای افزودن نیست.</p>{% endfor %}
       </fieldset>
       <fieldset><legend>شاه‌بیت‌ها</legend>
-        {% for favorite in favorite_choices %}<label><input type="checkbox" name="favorite" value="{{ favorite.pk }}"> {{ favorite.verse.hemistich_1|truncatechars:90 }}</label>
+        {% for favorite in favorite_choices %}<label><input type="checkbox" name="favorite" value="{{ favorite.pk }}"> <span class="poem-text">{{ favorite.verse.hemistich_1|truncatechars:90 }}</span></label>
         {% empty %}<p>شاه‌بیت دیگری برای افزودن نیست.</p>{% endfor %}
       </fieldset>
     </div>

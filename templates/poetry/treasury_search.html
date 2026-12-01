@@ -19,7 +19,7 @@
       <article class="panel">
         <h2><a href="{{ entry.get_absolute_url }}?from={{ request.get_full_path|urlencode:'' }}">{{ entry.title }}</a></h2>
         <p>{{ entry.book.author }} · {% if entry.has_text and entry.book.publishes_text %}متن در گنجینه{% else %}فقط نمایه{% endif %}</p>
-        {% if entry.snippet %}<blockquote>{{ entry.snippet|truncatechars:220 }}</blockquote>{% endif %}
+        {% if entry.snippet %}<blockquote class="poem-text">{{ entry.snippet|truncatechars:220 }}</blockquote>{% endif %}
         {% if entry.source_url %}<a href="{{ entry.source_url }}" rel="nofollow">منبع اثر</a>{% endif %}
       </article>
     {% empty %}

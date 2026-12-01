@@ -97,6 +97,17 @@ try {
     await send('Page.navigate', {url: base + path});
     await until(() => evaluate('location.pathname + location.search === ' + JSON.stringify(path) +
       ' && document.readyState === "complete" && Boolean(document.querySelector("h1"))'), 'page ' + path);
+    const poetryFonts = await evaluate(`document.fonts.ready.then(() => {
+      const selector = '.hemistich, .excerpt, .cue, .poem-line, .poem-text, .memory-excerpt, '
+        + '.literary-quote, .share-hemistich, .share-choice-text, .treasury-text > p, '
+        + 'input[name="hemistich_1"], input[name="hemistich_2"], textarea[name="bulk_text"], '
+        + '#post-bulk textarea[name="text"], #copy-output, #practice-response, #practice-answer, '
+        + 'select[name="start_verse_id"], select[name="end_verse_id"]';
+      return [...document.querySelectorAll(selector)]
+        .filter(node => getComputedStyle(node).fontFamily.split(',')[0].trim() !== 'MirzaPoem')
+        .map(node => ({tag: node.tagName, class: node.className, id: node.id}));
+    })`);
+    assert.deepEqual(poetryFonts, [], 'poetry must use the supplied Mirza face at ' + path);
   };
   const viewport = (width, height = 780) => send('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor: 1, mobile: false});
   await send('Page.enable');

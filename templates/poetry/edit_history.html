@@ -23,8 +23,8 @@
     <dl class="edit-diff">
       {% for label, before, after in rows %}
         <dt>{{ label|persian }}</dt>
-        {% if has_original %}<dd><span class="fine">پیش از درخواست</span><div>{{ before|default:'—'|linebreaksbr }}</div></dd>{% endif %}
-        <dd><span class="fine">درخواست‌شده</span><div>{{ after|default:'—'|linebreaksbr }}</div></dd>
+        {% if has_original %}<dd><span class="fine">پیش از درخواست</span><div{% if label|slice:":5" == "ردیف " %} class="poem-text"{% endif %}>{{ before|default:'—'|linebreaksbr }}</div></dd>{% endif %}
+        <dd><span class="fine">درخواست‌شده</span><div{% if label|slice:":5" == "ردیف " %} class="poem-text"{% endif %}>{{ after|default:'—'|linebreaksbr }}</div></dd>
       {% empty %}<dd>تغییری ثبت نشده است.</dd>{% endfor %}
     </dl>
   </section>

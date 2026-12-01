@@ -2,15 +2,24 @@
    Implementation of design-system/divannameh/MASTER.md over tokens.css. */
 
 @font-face {
-  font-family: Vazirmatn;
-  src: url('../fonts/Vazirmatn.woff2') format('woff2');
+  font-family: Dastkhat;
+  src: url('../fonts/Dastkhat-Variable.woff2') format('woff2');
   font-weight: 100 900;
+  font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: Naskh;
   src: url('../fonts/NotoNaskhArabic.woff2') format('woff2');
   font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  /* Keep the supplied bold face separate from Mirza headings. */
+  font-family: MirzaPoem;
+  src: url('../fonts/Mirza-Poem-Bold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 700;
   font-display: swap;
 }
 @font-face {

@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 def render_card(snapshot, url):
     font_path = settings.BASE_DIR / 'static/fonts/NotoNastaliqUrdu.ttf'
-    poetry = ImageFont.truetype(str(settings.BASE_DIR / 'static/fonts/Mirza-Poem-Bold.ttf'), 51)
+    poetry = ImageFont.truetype(str(settings.BASE_DIR / 'static/fonts/NotoNastaliqUrdu.ttf'), 51)
     credit = ImageFont.truetype(str(font_path), 35)
     latin = ImageFont.truetype(str(font_path), 25)
     width = 1080

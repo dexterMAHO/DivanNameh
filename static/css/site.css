@@ -15,11 +15,11 @@
   font-display: swap;
 }
 @font-face {
-  /* Keep the supplied bold face separate from Mirza headings. */
-  font-family: MirzaPoem;
-  src: url('../fonts/Mirza-Poem-Bold.ttf') format('truetype');
+  /* Poetry uses Nastaliq; headings retain their independent Mirza family. */
+  font-family: NastaliqPoem;
+  src: url('../fonts/NotoNastaliqUrdu.ttf') format('truetype');
   font-style: normal;
-  font-weight: 700;
+  font-weight: 400 700;
   font-display: swap;
 }
 @font-face {
@@ -2131,14 +2131,14 @@ input[type=file]::file-selector-button {
 .prose-reading .treasury-stanza { position: relative; display: block; padding: 0; padding-inline-start: 4rem; border-radius: var(--radius-card); }
 .prose-reading .verse-line { display: block; padding: 0; font-size: var(--text-poem); }
 .verse-line .hemistich { white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; overflow: visible; text-align: start; }
-.prose-reading .verse-line .hemistich { border: 0; padding: 0; line-height: 1.5; }
+.prose-reading .verse-line .hemistich { border: 0; padding: 0; line-height: 2.4; }
 .prose-reading .treasury-verse-actions { position: absolute; inset-inline-start: 0; top: 0; margin: 0; gap: 0; inline-size: 3.5rem; opacity: .75; }
 .prose-reading .treasury-stanza:is(:hover, :focus-within) { background: var(--color-primary-soft); }
 .prose-reading .treasury-stanza:has(input:checked) { box-shadow: inset -3px 0 var(--color-primary); }
 @media (max-width: 640px) { .prose-reading .verse-line { font-size: 1.15rem; } }
 
 /* Modern poetry is one flush-left reading flow; controls never set line height. */
-.verse.verse-line { display: block; padding: 0; margin: 0; gap: 0; line-height: 1.5; }
+.verse.verse-line { display: block; padding: 0; margin: 0; gap: 0; line-height: 2.4; }
 .verse.verse-line .verse-number { display: none; }
 .verse.verse-line .hemistich, .modern-text {
   text-align: left; text-indent: 0; justify-self: stretch; inline-size: 100%;
@@ -2158,11 +2158,11 @@ input[type=file]::file-selector-button {
 }
 .prose-reading .treasury-verse-actions :is(.inline-status:not(:empty), .text-button) { position: absolute; top: 100%; inset-inline-start: 0; z-index: 2; background: var(--color-surface); }
 .explore-preview-row:has(.modern-text) { margin: 0; }
-.salon-poem .explore-poem-preview p.modern-text { margin: 0; line-height: 1.5; }
+.salon-poem .explore-poem-preview p.modern-text { margin: 0; line-height: 2.4; }
 .explore-preview-row:has(.modern-text) { position: relative; display: block; padding-inline-start: 2rem; }
 .explore-preview-row:has(.modern-text) > .explore-verse-favorite { position: absolute; inset-inline-start: 0; top: 0; }
 .explore-preview-row:has(.modern-text) .icon-button { min-inline-size: 1.75rem; min-block-size: 1.75rem; inline-size: 1.75rem; block-size: 1.75rem; padding: .25rem; }
-.review-studio .cue.modern-text { text-align: left; white-space: pre-line; line-height: 1.5; }
+.review-studio .cue.modern-text { text-align: left; white-space: pre-line; line-height: 2.4; }
 
 /* Copying has its own quiet space, apart from save and study actions. */
 .copy-tools.copy-studio { display: block; margin-block: var(--space-8); padding: clamp(1rem, 3vw, 1.75rem); border: 1px solid var(--color-border); border-block-start: 3px solid var(--color-primary); border-radius: var(--radius-card); background: linear-gradient(135deg, var(--color-primary-soft), transparent 70%), var(--color-surface); }
@@ -2320,7 +2320,7 @@ a.icon-button { display: inline-flex; align-items: center; justify-content: cent
 .house-gallery .house-poem-window { block-size: 13rem; min-block-size: 0; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--space-3); padding: var(--space-4); border-radius: .6rem; border: 1px solid var(--color-border); box-shadow: none; background: linear-gradient(0deg, var(--color-primary-soft), transparent 45%), var(--color-background); }
 .house-preview-caption { justify-self: center; font: 400 1.2rem/1.4 var(--font-poem-heading); color: var(--color-muted-foreground); }
 .house-gallery .house-poem-window .excerpt { display: block; align-self: center; max-block-size: 100%; margin: 0; padding-inline: .25rem; overflow: auto; font-size: 1.25rem; line-height: 2.2; scrollbar-gutter: auto; }
-.house-gallery .house-poem-window .excerpt.modern-text { display: block; text-align: left; line-height: 1.5; padding-block: var(--space-2); }
+.house-gallery .house-poem-window .excerpt.modern-text { display: block; text-align: left; line-height: 2.4; padding-block: var(--space-2); }
 .house-gallery .house-card-badges { justify-content: center; gap: var(--space-2); }
 .house-gallery .house-card-badges > span { inline-size: 1.8rem; block-size: 1.8rem; background: var(--color-surface); box-shadow: none; }
 .house-gallery .house-card-badges .icon { inline-size: 1rem; block-size: 1rem; }
@@ -2372,5 +2372,13 @@ textarea[name="bulk_text"], #post-bulk textarea[name="text"],
 #copy-output, #practice-response, #practice-answer,
 select[name="start_verse_id"], select[name="end_verse_id"] {
   font-family: var(--font-poem);
-  font-weight: 700;
+  font-weight: 400;
+  line-height: 2.4;
+}
+
+/* Preserve Nastaliq strokes without synthetic bolding inherited from labels. */
+.verse, .excerpt, .cue, .poem-line, .literary-quote, .share-hemistich,
+.share-choice-text, .memory-excerpt, .treasury-text, .poem-text {
+  font-weight: 400;
+  font-synthesis: none;
 }

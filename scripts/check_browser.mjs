@@ -104,10 +104,10 @@ try {
         + '#post-bulk textarea[name="text"], #copy-output, #practice-response, #practice-answer, '
         + 'select[name="start_verse_id"], select[name="end_verse_id"]';
       return [...document.querySelectorAll(selector)]
-        .filter(node => getComputedStyle(node).fontFamily.split(',')[0].trim() !== 'MirzaPoem')
+        .filter(node => getComputedStyle(node).fontFamily.split(',')[0].trim() !== 'NastaliqPoem')
         .map(node => ({tag: node.tagName, class: node.className, id: node.id}));
     })`);
-    assert.deepEqual(poetryFonts, [], 'poetry must use the supplied Mirza face at ' + path);
+    assert.deepEqual(poetryFonts, [], 'poetry must use the Nastaliq face at ' + path);
   };
   const viewport = (width, height = 780) => send('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor: 1, mobile: false});
   await send('Page.enable');

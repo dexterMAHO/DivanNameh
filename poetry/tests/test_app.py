@@ -186,5 +186,5 @@ class AppTests(TestCase):
     def test_pagination(self):
         for i in range(21): save_poem(self.user, self.data, [(str(i), '')])
         page = self.client.get('/poems/').context['page']
-        self.assertEqual(len(page), 20)
+        self.assertEqual(len(page), 5)
         self.assertTrue(page.has_next())

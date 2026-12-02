@@ -2382,3 +2382,93 @@ select[name="start_verse_id"], select[name="end_verse_id"] {
   font-weight: 400;
   font-synthesis: none;
 }
+
+/* Compact house navigation and shared labels at the top of each leaf. */
+.house-gallery .house-search { grid-template-columns: minmax(0, 1fr) minmax(9rem, .4fr); }
+.house-search-field > div { display: flex; align-items: center; gap: var(--space-2); }
+.house-search-field input { min-inline-size: 0; padding-inline-start: var(--space-3); }
+.house-search-field .house-search-submit { flex: none; }
+.house-leaf-top > span { flex: none; }
+.house-leaf-top .house-leaf-tags { display: flex; gap: var(--space-2); align-items: center; min-inline-size: 0; min-block-size: 2rem; margin: 0; }
+.house-leaf-top .house-form-label { flex: none; white-space: nowrap; color: var(--color-primary); background: var(--color-primary-soft); border-color: var(--color-primary-soft); }
+.house-leaf-top .house-untagged { white-space: nowrap; }
+.house-gallery > .house-pagination:first-child, .house-gallery > .visually-hidden + .house-pagination { margin-block-start: 0; }
+@media (max-width: 640px) {
+  .house-gallery .house-search { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* A real horizontal shelf: only one row, with visible scrolling and button access. */
+.recent-notebook { min-inline-size: 0; }
+.recent-rail-toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-block-end: var(--space-3); color: var(--color-muted-foreground); font-size: var(--text-sm); }
+.recent-rail-controls { display: flex; gap: var(--space-2); }
+.recent-rail-controls button { border: 1px solid var(--color-border); background: var(--color-surface); border-radius: var(--radius-pill); }
+.recent-poems-rail { display: flex; align-items: stretch; gap: var(--space-6); overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: inline proximity; scroll-padding-inline: var(--space-1); padding: var(--space-1) var(--space-1) var(--space-4); scrollbar-width: thin; }
+.recent-poems-rail > .dashboard-poem-card { flex: 0 0 min(24rem, 85%); scroll-snap-align: start; }
+.recent-poems-rail .dashboard-poem-card h3 { font: 700 1.8rem/1.5 var(--font-poem-heading); }
+.recent-poems-rail .dashboard-poem-excerpt { min-block-size: 9rem; display: grid; align-content: center; }
+.recent-poems-rail .dashboard-poem-excerpt .modern-text { white-space: normal; text-align: left; }
+.recent-load-more { flex: 0 0 10rem; align-self: stretch; display: flex; justify-content: center; align-items: center; white-space: normal; border-style: dashed; scroll-snap-align: end; text-align: center; }
+.recent-rail-hint { display: flex; gap: var(--space-2); align-items: center; margin-block: var(--space-3) 0; }
+
+/* Mobile daily notebook: bound paper, two tactile tabs and live personal content. */
+.today-notebook { display: none; }
+.today-cue .poem-line { font-family: var(--font-poem); }
+@media (max-width: 640px) {
+  .dashboard-desktop-feature { display: none; }
+  .today-notebook { display: block; position: relative; isolation: isolate; margin: var(--space-2) 0 var(--space-8); padding: var(--space-4) var(--space-3) var(--space-6); border: 1px solid var(--color-border); border-inline-start: 5px solid var(--color-primary); border-radius: .75rem 1.25rem 1.25rem .75rem; background: linear-gradient(110deg, transparent 70%, var(--color-primary-soft)), var(--color-surface-muted); box-shadow: 0 4px 0 -1px var(--color-surface), 0 5px 0 -1px var(--color-border), 0 8px 0 -2px var(--color-surface), 0 9px 0 -2px var(--color-border); }
+  .today-heading { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); padding-inline: var(--space-2); margin-block-end: var(--space-4); }
+  .today-heading .eyebrow { font-size: var(--text-xs); color: var(--color-muted-foreground); }
+  .today-heading h1 { font: 700 2.8rem/1.15 var(--font-poem-heading); margin: var(--space-1) 0 0; }
+  .today-date { font-size: var(--text-sm); color: var(--color-primary); border-block: 1px solid var(--color-control-border); padding: var(--space-1); white-space: nowrap; }
+  .today-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); padding-inline: var(--space-2); }
+  .today-tabs a { display: flex; justify-content: center; align-items: center; gap: var(--space-2); min-block-size: 48px; padding: var(--space-2); border: 1px solid var(--color-border); border-block-end: 0; border-radius: .75rem .75rem 0 0; background: var(--color-background); color: var(--color-muted-foreground); text-decoration: none; font-size: var(--text-sm); }
+  .today-tabs a:is([aria-selected=true], [aria-current]) { position: relative; z-index: 1; background: var(--color-surface); color: var(--color-primary); font-weight: 700; box-shadow: inset 0 3px var(--color-primary); }
+  .today-tabs a > span { display: grid; place-items: center; min-inline-size: 1.5rem; block-size: 1.5rem; border-radius: var(--radius-pill); background: var(--color-primary-soft); font-size: var(--text-xs); }
+  .today-binding { position: relative; perspective: 900px; }
+  .today-paper { position: relative; min-inline-size: 0; padding: var(--space-4); border: 1px solid var(--color-border); border-radius: .5rem; background: linear-gradient(90deg, var(--color-surface-muted), transparent 3%, transparent 98%, var(--color-primary-soft)), var(--color-surface); box-shadow: var(--shadow-card); transform-origin: right center; }
+  .today-paper::before { content: ''; pointer-events: none; position: absolute; inset: .4rem; border: 1px solid var(--color-border); border-radius: .25rem; opacity: .45; }
+  .today-page-top { display: flex; gap: var(--space-2); align-items: center; margin-block-end: var(--space-4); }
+  .today-page-top .eyebrow { font-size: var(--text-xs); color: var(--color-muted-foreground); }
+  .today-seal { display: grid; place-items: center; flex: none; inline-size: 2.5rem; block-size: 2.5rem; border: 1px solid var(--color-primary); border-radius: 50%; color: var(--color-primary); background: var(--color-primary-soft); transform: rotate(-8deg); }
+  .today-page-number { margin-inline-start: auto; color: var(--color-muted-foreground); font: 400 1.5rem var(--font-poem-heading); }
+  .today-paper h2 { font: 700 2rem/1.4 var(--font-poem-heading); margin: 0 0 var(--space-2); text-wrap: balance; }
+  .today-poet { font-size: var(--text-sm); margin: 0; color: var(--color-primary); overflow-wrap: anywhere; }
+  .today-poet > span { color: var(--color-muted-foreground); }
+  .today-cue { display: grid; align-content: center; gap: var(--space-3); min-block-size: 9rem; margin-block: var(--space-4); text-align: center; border-block: 1px dashed var(--color-border); padding-block: var(--space-4); }
+  .today-cue-label { font-size: var(--text-xs); color: var(--color-muted-foreground); }
+  .today-cue .poem-line { font: 400 1.25rem/2.5 var(--font-poem); margin: 0; color: var(--color-foreground); }
+  .today-cue .modern-text { text-align: left; white-space: normal; }
+  .today-ink-trail { justify-self: center; inline-size: 45%; block-size: 1px; background: repeating-linear-gradient(to left, var(--color-control-border) 0 6px, transparent 6px 12px); }
+  .today-progress { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); padding-block-end: var(--space-4); font-size: var(--text-xs); color: var(--color-muted-foreground); }
+  .today-progress strong { font: 700 1.8rem/1 var(--font-poem-heading); color: var(--color-primary); margin-inline-end: var(--space-1); }
+  .today-main-action { display: flex; justify-content: space-between; inline-size: 100%; border-radius: .5rem; }
+  .today-page-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-block-start: var(--space-4); padding-block-start: var(--space-3); border-block-start: 1px solid var(--color-border); color: var(--color-muted-foreground); font-size: var(--text-xs); }
+  .today-page-foot a { display: flex; align-items: center; gap: var(--space-1); min-block-size: 44px; color: var(--color-primary); text-decoration: none; }
+  .today-page-foot .icon { inline-size: 1rem; }
+  .today-bookmark { position: absolute; z-index: -1; inset-inline-end: var(--space-6); inset-block-end: -.75rem; inline-size: 1.1rem; block-size: 2rem; background: var(--color-primary); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+  .today-rest { display: grid; justify-items: center; align-content: center; gap: var(--space-3); min-block-size: 12rem; text-align: center; }
+  .today-rest > span { display: grid; place-items: center; inline-size: 3.5rem; block-size: 3.5rem; border: 1px dashed var(--color-primary); border-radius: 50%; background: var(--color-primary-soft); color: var(--color-primary); }
+  .today-rest p { margin: 0; color: var(--color-muted-foreground); font-size: var(--text-sm); }
+  .today-rest time { font-size: var(--text-xs); color: var(--color-primary); }
+  .today-discovery-author { display: flex; align-items: center; gap: var(--space-3); margin-block-end: var(--space-3); }
+  .today-discovery-author .poet-frame { flex: none; inline-size: 3rem; block-size: 3rem; }
+  .today-discovery-author > div { display: grid; min-inline-size: 0; }
+  .today-discovery-author > div span { font-size: var(--text-xs); color: var(--color-muted-foreground); }
+  .today-discovery-author strong { font-size: var(--text-sm); overflow-wrap: anywhere; }
+  .today-shuffle { margin-inline-start: auto; flex: none; border: 1px solid var(--color-border); border-radius: var(--radius-pill); color: var(--color-primary); }
+  .today-poem-title a { text-decoration: none; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .today-poem-reading { padding-block: var(--space-3); margin-block: var(--space-3); border-block: 1px dashed var(--color-border); }
+  .today-poem-reading .verse { grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; padding: var(--space-2) 0; font-size: 1.2rem; }
+  .today-poem-reading .verse-number { display: none; }
+  .today-poem-reading .verse-line { padding-block: 0; }
+  .today-discovery-actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+  .today-discovery-actions > a { flex: 1; display: flex; align-items: center; justify-content: space-between; border-radius: .5rem; }
+  .today-discovery-actions form { display: flex; gap: var(--space-2); margin: 0; }
+  .today-discovery-actions button { border: 1px solid var(--color-border); background: var(--color-background); border-radius: .5rem; }
+  .today-discovery-actions button[aria-pressed=true] { color: var(--color-primary); background: var(--color-primary-soft); border-color: var(--color-primary); }
+  .today-discovery-actions button[aria-pressed=true] .icon { fill: currentColor; fill-opacity: .3; }
+  #today-save-feedback:empty { display: none; }
+  .today-empty { color: var(--color-muted-foreground); min-block-size: 10rem; }
+  .recent-poems-rail > .dashboard-poem-card { flex-basis: 88%; padding: var(--space-4); }
+  .recent-rail-toolbar { font-size: var(--text-xs); }
+}

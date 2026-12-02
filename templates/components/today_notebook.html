@@ -1,0 +1,37 @@
+{% load persian %}
+<section class="today-notebook" id="today-notebook" aria-labelledby="today-title" data-leaf="{% if discovery_leaf %}discover{% else %}review{% endif %}">
+  <header class="today-heading"><div><span class="eyebrow">دفترِ یک مکث کوتاه</span><h1 id="today-title">برگ امروز</h1></div><time class="today-date" datetime="{% now 'c' %}">امروز</time></header>
+  <nav class="today-tabs" aria-label="برگ‌های امروز">
+    <a id="today-review-tab" href="#today-review"{% if not discovery_leaf %} aria-current="true"{% endif %}>{% include 'components/icon.html' with name='brain' %} مرور من{% if due_count %}<span>{{ due_count|persian }}</span>{% endif %}</a>
+    <a id="today-discover-tab" href="#today-discover"{% if discovery_leaf %} aria-current="true"{% endif %}>{% include 'components/icon.html' with name='compass' %} کشف تازه</a>
+  </nav>
+  <div class="today-binding">
+    <div class="today-paper" id="today-review" aria-labelledby="today-review-tab">
+      <div class="today-page-top"><span class="today-seal" aria-hidden="true">{% include 'components/icon.html' with name='brain' %}</span><span class="eyebrow">آنچه در خاطر می‌ماند</span><span class="today-page-number">۰۱</span></div>
+      <h2>{% if due_count %}وقتِ به یاد آوردن{% elif reviewed_today %}مرور امروز، تمام شد{% elif has_cards %}خاطرتان آسوده{% else %}شعر را به خاطر بسپارید{% endif %}</h2>
+      {% if review_cue %}
+      <p class="today-poet">{{ review_item.poem.poet_name }} <span>· {{ review_item.poem.display_title|truncatechars:45 }}</span></p>
+      <div class="today-cue"><span class="today-cue-label">این آغاز را به یاد دارید؟</span><p class="poem-line{% if review_item.poem.line_layout %} modern-text{% endif %}">{{ review_cue.hemistich_1 }}</p><span class="today-ink-trail" aria-hidden="true"></span></div>
+      {% else %}
+      <div class="today-rest"><span aria-hidden="true">{% include 'components/icon.html' with name='check' %}</span><p>{% if reviewed_today %}حالا نوبت یک شعر تازه است.{% elif next_study %}برگ بعدی در موعد مرور باز می‌شود.{% else %}یک شعر انتخاب کنید؛ خاطره از همین‌جا شروع می‌شود.{% endif %}</p>{% if next_study %}<time datetime="{{ next_study|date:'c' }}">{{ next_study|date:'j F، H:i'|persian }}</time>{% endif %}</div>
+      {% endif %}
+      <div class="today-progress"><span><strong>{{ today_count|persian }}</strong> مرور امروز</span><span><strong>{{ due_count|persian }}</strong> در انتظار</span></div>
+      {% if due_count %}<a class="button primary today-main-action" href="{% url 'review' %}">شروع مرور {% include 'components/icon.html' with name='arrow' %}</a>{% elif has_cards %}<a class="button today-main-action" href="{% url 'memorize' %}">فهرست حفظ {% include 'components/icon.html' with name='brain' %}</a>{% else %}<a class="button today-main-action" href="{% url 'poems' %}">انتخاب شعر {% include 'components/icon.html' with name='book' %}</a>{% endif %}
+      <footer class="today-page-foot"><span>بخوان · به خاطر بسپار</span><a href="#today-discover" data-turn="discover">کشف تازه {% include 'components/icon.html' with name='arrow' %}</a></footer>
+    </div>
+    <div class="today-paper" id="today-discover" aria-labelledby="today-discover-tab">
+      <div class="today-page-top"><span class="today-seal" aria-hidden="true">{% include 'components/icon.html' with name='compass' %}</span><span class="eyebrow">هدیه‌ای از گنجینهٔ فارسی</span><span class="today-page-number">۰۲</span></div>
+      {% if treasury_pick %}
+      <div class="today-discovery-author">{% include 'components/poet_portrait.html' with book=treasury_pick.entry.book decorative=True %}<div><span>از دفترِ</span><strong>{{ treasury_pick.entry.book.author }}</strong></div><a class="icon-button today-shuffle" href="?another={{ treasury_pick.entry.pk }}#today-notebook" aria-label="شعری دیگر از گنجینه" title="شعری دیگر از گنجینه">{% include 'components/icon.html' with name='shuffle' %}</a></div>
+      <h2 class="today-poem-title"><a href="{{ treasury_pick.entry.get_absolute_url }}">{{ treasury_pick.entry.title }}</a></h2>
+      <div class="today-poem-reading">
+      {% for first, second in treasury_pick.rows|slice:':2' %}{% include 'components/verse_text.html' with position=forloop.counter line_layout=treasury_pick.line_layout %}{% endfor %}
+      </div>
+      <div class="today-discovery-actions"><a class="button primary" href="{{ treasury_pick.entry.get_absolute_url }}">خواندن شعر {% include 'components/icon.html' with name='arrow' %}</a><form id="today-save" method="post" action="{% url 'treasury-save' treasury_pick.entry.book.slug treasury_pick.entry.key %}" data-row-count="{{ treasury_pick.row_count }}">{% csrf_token %}<input type="hidden" name="from_discovery" value="1">{% include 'components/action_password.html' with operation_required=True operation_optional=True %}<button class="icon-button" name="action" value="library-all" aria-pressed="{{ pick_saved|yesno:'true,false' }}" aria-label="{% if pick_saved %}در خانه اشعار ذخیره شده{% else %}ذخیره در خانه اشعار{% endif %}" title="ذخیره در خانه اشعار">{% include 'components/icon.html' with name='flag' %}</button><button class="icon-button" name="action" value="memorize" aria-pressed="{{ pick_memorized|yesno:'true,false' }}" aria-label="{% if pick_memorized %}در فهرست حفظ{% else %}افزودن به حفظ{% endif %}" title="افزودن به حفظ">{% include 'components/icon.html' with name='brain' %}</button></form></div>
+      <p class="inline-status" id="today-save-feedback" role="status"></p>
+      {% else %}<h2>یک شعر تازه، یک پنجره</h2><p class="today-empty">در گنجینهٔ فارسی به دنبال شعر دلخواهتان بگردید.</p>{% endif %}
+      <footer class="today-page-foot"><span>کشف کن · همراه ببر</span><a href="{% url 'discover' %}?source=treasury">کشف شعر {% include 'components/icon.html' with name='arrow' %}</a></footer>
+    </div>
+  </div>
+  <div class="today-bookmark" aria-hidden="true"></div>
+</section>

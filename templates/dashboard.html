@@ -1,7 +1,10 @@
 {% extends 'base.html' %}
-{% load persian %}
+{% load persian static %}
 {% block title %}پیشخوان{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/dashboard.js' %}"></script>{% endblock %}
 {% block content %}
+{% include 'components/today_notebook.html' %}
+<div class="dashboard-desktop-feature">
 <section class="review-feature">
   <div class="feature-copy">
     <h1>{% if due_count %}{{ due_count|persian }} کارت آمادهٔ مرور{% elif reviewed_today %}مرورهای امروز ثبت شد{% elif has_cards %}کارتی آمادهٔ مرور نیست{% else %}حفظ شعر را شروع کنید{% endif %}</h1>
@@ -38,8 +41,18 @@
   </div>
 </section>
 {% endif %}
+</div>
 <section class="stats" aria-label="آمار دفتر"><a href="{% url 'poems' %}"><span class="stat-icon">{% include 'components/icon.html' with name='book' %}</span><span class="stat-label">شعر در کتابخانه</span><strong>{{ poem_count|persian }}</strong>{% include 'components/icon.html' with name='arrow' %}</a><a href="{% url 'memorize' %}"><span class="stat-icon">{% include 'components/icon.html' with name='repeat' %}</span><span class="stat-label">کارت در فهرست حفظ</span><strong>{{ item_count|persian }}</strong>{% include 'components/icon.html' with name='arrow' %}</a><a href="{% url 'favorites' %}"><span class="stat-icon">{% include 'components/icon.html' with name='star' %}</span><span class="stat-label">شاه‌بیت برگزیده</span><strong>{{ favorite_count|persian }}</strong>{% include 'components/icon.html' with name='arrow' %}</a></section>
-<div class="section-heading"><div><h2>تازه‌های دفتر</h2></div><a class="inline-link" href="{% url 'poems' %}">تمام کتابخانه{% include 'components/icon.html' with name='arrow' %}</a></div>
-<div class="card-grid">{% for poem in recent_poems %}{% include 'components/dashboard_poem_card.html' %}{% empty %}<section class="empty"><span class="empty-icon">{% include 'components/icon.html' with name='pen' %}</span><h2>نخستین برگ دفتر هنوز سفید است.</h2><p>یک شعر که دوستش دارید بنویسید. دفتر شما از همین‌جا آغاز می‌شود.</p><a class="button" href="{% url 'poem-new' %}">ثبت نخستین شعر{% include 'components/icon.html' with name='arrow' %}</a></section>{% endfor %}</div>
-
+<section id="recent-poems" class="recent-notebook" aria-labelledby="recent-title">
+<div class="section-heading"><div><span class="eyebrow">برگ بزنید، دوباره بخوانید</span><h2 id="recent-title">تازه‌های دفتر</h2></div><a class="inline-link" href="{% url 'poems' %}">خانه اشعار{% include 'components/icon.html' with name='arrow' %}</a></div>
+{% if recent_poems %}
+<div class="recent-rail-toolbar"><span>{{ poem_count|persian }} شعر در دفتر شما</span><div class="recent-rail-controls" hidden><button type="button" class="icon-button" data-rail="previous" aria-label="شعرهای قبلی">{% include 'components/icon.html' with name='arrow-right' %}</button><button type="button" class="icon-button" data-rail="next" aria-label="شعرهای بعدی">{% include 'components/icon.html' with name='arrow' %}</button></div></div>
+<div class="recent-poems-rail" tabindex="0" role="region" aria-label="تازه‌های دفتر؛ برای دیدن شعرهای دیگر به چپ و راست حرکت کنید">
+{% include 'components/dashboard_poem_cards.html' %}
+{% if recent_next %}<a class="recent-load-more button" href="{{ recent_next }}">برگ‌های بعدی {% include 'components/icon.html' with name='arrow' %}</a>{% endif %}
+</div><p class="fine recent-rail-hint">{% include 'components/icon.html' with name='book' %} برای دیدن برگ‌های دیگر، افقی ورق بزنید.</p><p class="inline-status" id="recent-feedback" role="status"></p>
+{% else %}
+<section class="empty"><span class="empty-icon">{% include 'components/icon.html' with name='pen' %}</span><h2>نخستین برگ دفتر هنوز سفید است.</h2><p>یک شعر که دوستش دارید بنویسید. دفتر شما از همین‌جا آغاز می‌شود.</p><a class="button" href="{% url 'poem-new' %}">ثبت نخستین شعر{% include 'components/icon.html' with name='arrow' %}</a></section>
+{% endif %}
+</section>
 {% endblock %}

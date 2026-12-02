@@ -6,6 +6,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Count, Exists, OuterRef, Q, Subquery
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render, redirect
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -13,6 +14,8 @@ from django.views.decorators.http import require_POST, require_GET, require_http
 from accounts.permissions import action_password_error
 from memorization.models import MemorizationItem, ReviewLog
 from memorization.views import study_context
+from memorization.services.reviews import get_due_items
+from memorization.services.selections import get_item_verses
 from .models import Poem, PoemEditRequest, Tag, TreasuryBook, TreasuryEntry, Verse, FavoriteVerse
 from .editorial_views import showcase
 from .forms import PoemForm, TagForm
@@ -23,6 +26,7 @@ from .services.tags import merge_tags, save_tag
 from .services.search import search_field, search_text
 from .services.discovery import choose_random_poem, random_poet
 from .services.discovery_filters import LENGTH_CHOICES
+from .services.treasury_state import treasury_state
 from .treasury_views import discover_work, entry_sections, reading_rows
 
 
@@ -30,10 +34,23 @@ from .treasury_views import discover_work, entry_sections, reading_rows
 @require_GET
 def dashboard(request):
     poems = Poem.objects.filter(owner=request.user, archived_at__isnull=True).prefetch_related('verses', 'tags')
+    recent_page = Paginator(poems, 8).get_page(request.GET.get('recent_page'))
+    recent_next = f'?recent_page={recent_page.next_page_number()}#recent-poems' if recent_page.has_next() else ''
+    if wants_json(request) and 'recent_page' in request.GET:
+        return JsonResponse({'html': render_to_string('components/dashboard_poem_cards.html',
+            {'recent_poems': recent_page}, request=request), 'next_url': recent_next})
+    due = get_due_items(request.user).first()
+    review_cue = get_item_verses(due).first() if due else None
+    treasury_pick = discover_work(request.GET.get('another'))
+    pick_state = treasury_state(request.user, treasury_pick['entry'], treasury_pick['full_rows']) if treasury_pick else {}
     return render(request, 'dashboard.html', {
         **study_context(request.user),
-        'poem_count': poems.count(), 'recent_poems': poems[:3],
-        'treasury_pick': discover_work(None),
+        'poem_count': recent_page.paginator.count, 'recent_poems': recent_page, 'recent_next': recent_next,
+        'review_cue': review_cue, 'review_item': due,
+        'treasury_pick': treasury_pick,
+        'pick_saved': bool(treasury_pick and len(pick_state['saved_positions']) == treasury_pick['row_count']),
+        'pick_memorized': bool(treasury_pick and len(pick_state['memory_positions']) == treasury_pick['row_count']),
+        'discovery_leaf': bool(request.GET.get('another')) or not due,
         'item_count': MemorizationItem.objects.filter(owner=request.user).count(),
         'favorite_count': FavoriteVerse.objects.filter(owner=request.user, verse__poem__archived_at__isnull=True).count(),
         'today_count': ReviewLog.objects.filter(item__owner=request.user, reviewed_at__date=timezone.localdate()).count(),
@@ -75,7 +92,7 @@ def poem_list(request, slug=None):
         has_favorite=Exists(FavoriteVerse.objects.filter(owner=request.user, verse__poem_id=OuterRef('pk'))),
     )
     house_summary = poems.aggregate(poets=Count('poet_name', distinct=True))
-    page = Paginator(poems, 20).get_page(request.GET.get('page'))
+    page = Paginator(poems, 5).get_page(request.GET.get('page'))
     portraits = list(TreasuryBook.objects.exclude(portrait='').only('slug', 'author', 'portrait'))
     by_slug = {book.slug: book for book in portraits}
     by_author = {search_text(book.author): book for book in portraits}

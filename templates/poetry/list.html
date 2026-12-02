@@ -3,6 +3,7 @@
 {% block title %}خانه اشعار{% endblock %}
 {% block content %}
 <div class="poem-house house-gallery">
+{% if page.number == 1 %}
 <header class="house-heading house-gallery-hero">
   <div class="house-paper-art" aria-hidden="true"><span></span><span></span><span>{% include 'components/icon.html' with name='book' %}</span></div>
   <span class="house-kicker">دفتر شخصیِ واژه‌ها</span>
@@ -24,14 +25,15 @@
   <form class="house-search" method="get" role="search" aria-label="جست‌وجوی خانه اشعار">
     {% if archived %}<input type="hidden" name="archived" value="1">{% endif %}
     {% if poet %}<input type="hidden" name="poet" value="{{ poet }}">{% endif %}
-    <div class="house-search-field"><label for="library-search">عنوان، شاعر یا بخشی از شعر</label><div>{% include 'components/icon.html' with name='search' %}<input id="library-search" type="search" name="q" value="{{ query }}" maxlength="120" placeholder="یک نام، یک واژه یا یک مصرع…"></div></div>
+    <div class="house-search-field"><label for="library-search">عنوان، شاعر یا بخشی از شعر</label><div><input id="library-search" type="search" name="q" value="{{ query }}" maxlength="120" placeholder="یک نام، یک واژه یا یک مصرع…"><button type="submit" class="icon-button house-search-submit" aria-label="جست‌وجوی اشعار" title="جست‌وجوی اشعار">{% include 'components/icon.html' with name='search' %}</button></div></div>
     <div class="house-sort-field"><label for="library-sort">چینش برگ‌ها</label><select id="library-sort" name="sort"><option value="">آخرین تغییر</option><option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>قدیمی‌ترین ثبت</option><option value="title" {% if sort == 'title' %}selected{% endif %}>عنوان</option><option value="poet" {% if sort == 'poet' %}selected{% endif %}>شاعر</option></select></div>
-    <button type="submit" class="icon-button house-search-submit" aria-label="جست‌وجوی اشعار" title="جست‌وجوی اشعار">{% include 'components/icon.html' with name='search' %}</button>
     {% if topic_choices %}<details class="library-topics"{% if active_topics %} open{% endif %}><summary>{% include 'components/icon.html' with name='tag' %} موضوع‌ها {% if active_topics %}<span class="chip">{{ active_topics|length|persian }}</span>{% endif %}</summary><fieldset><legend>شعر دارای همهٔ موضوع‌های انتخابی</legend>{% for topic in topic_choices %}<label><input type="checkbox" name="topic" value="{{ topic.slug }}" {% if topic.slug in active_topic_slugs %}checked{% endif %}> {{ topic.name }}</label>{% endfor %}</fieldset></details>{% endif %}
   </form>
   {% if query or tag or poet or active_topics %}<div class="filter-summary house-active-filters"><span>{% include 'components/icon.html' with name='search' %} نتایج {% if query %}«{{ query }}»{% endif %}{% if poet %} · {{ poet }}{% endif %}{% if tag %} · {{ tag.name }}{% endif %}{% for topic in active_topics %} · {{ topic.name }}{% endfor %}</span><a href="{% url 'poems' %}{% if archived %}?archived=1{% endif %}">{% include 'components/icon.html' with name='close' %} پاک‌کردن پالایه‌ها</a></div>{% endif %}
 </section>
-<div class="house-results-heading"><h2>{% if archived %}برگ‌های بایگانی{% else %}برگ‌های این خانه{% endif %}</h2>{% if page.paginator.count %}<span>{{ page.start_index|persian }} تا {{ page.end_index|persian }} از {{ page.paginator.count|persian }} شعر</span>{% endif %}</div>
+{% endif %}
+{% if page.number > 1 %}<h1 class="visually-hidden">خانه اشعار، صفحهٔ {{ page.number|persian }}</h1>{% include 'components/house_pagination.html' with placement='top' %}{% endif %}
+{% if page.number == 1 %}<div class="house-results-heading"><h2>{% if archived %}برگ‌های بایگانی{% else %}برگ‌های این خانه{% endif %}</h2>{% if page.paginator.count %}<span>{{ page.start_index|persian }} تا {{ page.end_index|persian }} از {{ page.paginator.count|persian }} شعر</span>{% endif %}</div>{% endif %}
 <div class="card-grid house-leaves">
   {% for poem in page %}{% include 'components/house_poem_card.html' %}
   {% empty %}
@@ -39,6 +41,6 @@
   {% endfor %}
 </div>
 {% include 'components/house_pagination.html' %}
-<div class="house-gallery-end" aria-hidden="true"><span></span>{% include 'components/icon.html' with name='book' %}<span></span></div>
+{% if page.number == 1 %}<div class="house-gallery-end" aria-hidden="true"><span></span>{% include 'components/icon.html' with name='book' %}<span></span></div>{% endif %}
 </div>
 {% endblock %}

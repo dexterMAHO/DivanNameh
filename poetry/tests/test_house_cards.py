@@ -32,3 +32,14 @@ class HouseCardTests(TestCase):
         self.assertNotContains(response, 'aria-label="در فهرست حفظ"')
         self.assertContains(response, 'pagination house-pagination')
         self.assertContains(response, 'q=%D9%86%D9%85%D9%88%D9%86%D9%87&amp;page=2')
+
+    def test_later_pages_keep_filters_and_only_render_the_list_between_two_pagers(self):
+        Poem.objects.bulk_create([Poem(owner=self.user, title='نمونه', poet_name='حافظ') for _ in range(10)])
+        response = self.client.get('/poems/?q=نمونه&sort=oldest&page=2')
+        self.assertEqual(len(response.context['page']), 5)
+        self.assertEqual(response.context['page'].start_index(), 6)
+        self.assertNotContains(response, 'house-gallery-hero')
+        self.assertNotContains(response, 'house-finder-title')
+        self.assertNotContains(response, 'house-paths')
+        self.assertContains(response, 'pagination house-pagination', count=2)
+        self.assertContains(response, 'sort=oldest&amp;page=3')

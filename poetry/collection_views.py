@@ -2,12 +2,13 @@ from django import forms
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
-from django.db.models import Count, Max
+from django.db.models import Count, Max, Prefetch, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
 from .http import private
-from .models import Collection, CollectionItem, FavoriteVerse, Poem
+from .models import Collection, CollectionItem, FavoriteVerse, Poem, Verse
+from .services.search import search_field, search_text
 from .services.tags import normalize_tag_name
 
 
@@ -27,8 +28,26 @@ def collections(request):
             form.add_error('name', 'مجموعه‌ای با این نام دارید.')
         else:
             return redirect(collection)
-    rows = request.user.collections.annotate(item_count=Count('items'))
-    return render(request, 'poetry/collections.html', {'collections': rows, 'form': form})
+    summary = CollectionItem.objects.filter(collection__owner=request.user).aggregate(
+        poems=Count('pk', filter=Q(poem__isnull=False)), favorites=Count('pk', filter=Q(favorite__isnull=False)))
+    summary['collections'] = request.user.collections.count()
+    rows = request.user.collections.annotate(item_count=Count('items'),
+        poem_count=Count('items', filter=Q(items__poem__isnull=False)),
+        favorite_count=Count('items', filter=Q(items__favorite__isnull=False))).order_by('name', 'pk')
+    query = request.GET.get('q', '').strip()[:100]
+    if query:
+        rows = rows.alias(search_name=search_field('name')).filter(search_name__icontains=search_text(query))
+    sort = request.GET.get('sort', '')
+    if sort == 'size':
+        rows = rows.order_by('-item_count', 'name', 'pk')
+    elif sort == 'newest':
+        rows = rows.order_by('-pk')
+    cover_items = CollectionItem.objects.select_related('poem', 'favorite__verse__poem').prefetch_related(
+        Prefetch('poem__verses', queryset=Verse.objects.order_by('position')[:1], to_attr='cover_verses'))
+    rows = rows.prefetch_related(Prefetch('items', queryset=cover_items[:3], to_attr='cover_items'))
+    page = Paginator(rows, 12).get_page(request.GET.get('page'))
+    return render(request, 'poetry/collections.html', {
+        'collections': page, 'page': page, 'summary': summary, 'form': form, 'query': query, 'sort': sort})
 
 
 @private
@@ -76,8 +95,10 @@ def collection_detail(request, pk):
         collectionitem__collection=collection).prefetch_related('verses')
     favorites = FavoriteVerse.objects.filter(owner=request.user, verse__poem__archived_at__isnull=True).exclude(
         collectionitem__collection=collection).select_related('verse__poem')
+    summary = items.aggregate(total=Count('pk'), poems=Count('pk', filter=Q(poem__isnull=False)),
+                              favorites=Count('pk', filter=Q(favorite__isnull=False)))
     return render(request, 'poetry/collection_detail.html', {
-        'collection': collection, 'items': items, 'error': error,
+        'collection': collection, 'items': items, 'error': error, 'summary': summary,
         'choices': Paginator(poems, 24).get_page(request.GET.get('page')),
         'favorite_choices': Paginator(favorites, 24).get_page(request.GET.get('favorite_page')),
     })

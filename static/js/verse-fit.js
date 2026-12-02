@@ -101,8 +101,9 @@ if (main) {
   new MutationObserver(schedule).observe(main, {childList: true, subtree: true});
 }
 new MutationObserver(schedule).observe(document.documentElement,
-  {attributes: true, attributeFilter: ['data-reading-size', 'data-reading-layout', 'data-reading-spacing', 'data-reading-numbers']});
+  {attributes: true, attributeFilter: ['data-reading-font', 'data-reading-size', 'data-reading-layout', 'data-reading-spacing', 'data-reading-numbers']});
 window.addEventListener('resize', schedule, {passive: true});
 document.addEventListener('toggle', schedule, true);
 document.fonts.ready.then(schedule);
+document.fonts.addEventListener('loadingdone', schedule);
 schedule();

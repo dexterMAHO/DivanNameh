@@ -98,3 +98,9 @@ class ReadingForm(forms.ModelForm):
         fields = ['reading_size', 'reading_spacing', 'reading_layout', 'reading_numbers']
         labels = {'reading_size': 'اندازهٔ قلم شعر', 'reading_spacing': 'فاصلهٔ سطرها',
                   'reading_layout': 'چیدمان', 'reading_numbers': 'نمایش شمارهٔ ردیف'}
+
+
+class ReadingFontForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ['reading_font']

@@ -23,6 +23,7 @@ urlpatterns = [
     path('login/recover/', access.recover, name='recover-account'),
     path('settings/', a.settings_page, name='settings'),
     path('settings/theme/', a.header_theme, name='header-theme'),
+    path('settings/font/', a.reading_font, name='reading-font'),
     path('settings/photo/', a.profile_photo, name='profile-photo'),
     path('settings/photo/remove/', a.remove_profile_photo, name='profile-photo-remove'),
     path('', p.dashboard, name='dashboard'),

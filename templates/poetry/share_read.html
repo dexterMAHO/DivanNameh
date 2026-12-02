@@ -2,6 +2,7 @@
 {% block title %}{{ snapshot.title }}{% endblock %}
 {% block content %}
 <nav class="breadcrumb" aria-label="مسیر خواندن"><a href="{% url 'treasury' %}">گنجینهٔ فارسی</a></nav>
+{% include 'components/reading_font.html' %}
 {% include 'poetry/shared_text.html' %}
 {% if snapshot.mode == 'practice' and not revealed %}
 <section class="panel">

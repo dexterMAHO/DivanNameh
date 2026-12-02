@@ -45,6 +45,9 @@
 
   <section class="panel" id="reading-preferences">
     <div class="settings-section-heading"><span class="settings-section-icon" aria-hidden="true">{% include 'components/icon.html' with name='book' %}</span><div><span class="eyebrow">خواندن، به شیوهٔ دلخواهتان</span><h2>خواندن شعر</h2></div></div>
+    {% include 'components/reading_font.html' %}
+    <p class="fine">قلم انتخابی بلافاصله اعمال می‌شود و برای خواندن شعرها باقی می‌ماند.</p>
+    <div class="reading-font-preview"><p class="poem-line">به نام خداوند جان و خرد<br>کزین برتر اندیشه برنگذرد</p></div>
     <form method="post">
       {% csrf_token %}
       <input type="hidden" name="section" value="reading">

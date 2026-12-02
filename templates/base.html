@@ -1,5 +1,5 @@
 {% load static persian %}<!doctype html>
-<html lang="fa" dir="rtl" data-theme="{{ user.theme|default:'auto' }}" data-palette="{{ user.palette|default:'museum' }}" data-custom-primary="{{ user.custom_primary|default:'#6a4b8c' }}" data-custom-accent="{{ user.custom_accent|default:'#3a4157' }}" data-reading-size="{{ user.reading_size }}" data-reading-spacing="{{ user.reading_spacing }}" data-reading-layout="{{ user.reading_layout }}" data-reading-numbers="{{ user.reading_numbers|yesno:'yes,no,yes' }}">
+<html lang="fa" dir="rtl" data-theme="{{ user.theme|default:'auto' }}" data-palette="{{ user.palette|default:'museum' }}" data-custom-primary="{{ user.custom_primary|default:'#6a4b8c' }}" data-custom-accent="{{ user.custom_accent|default:'#3a4157' }}" data-reading-font="{{ user.reading_font|default:'nastaliq' }}" data-reader-account="{{ user.is_authenticated|yesno:'yes,no' }}" data-reading-size="{{ user.reading_size }}" data-reading-spacing="{{ user.reading_spacing }}" data-reading-layout="{{ user.reading_layout }}" data-reading-numbers="{{ user.reading_numbers|yesno:'yes,no,yes' }}">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{% block title %}دفتر شخصی شعر{% endblock %} : دیوان نامه</title>
@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
   <script src="{% static 'js/custom-theme.js' %}"></script>
+  <script src="{% static 'js/reading-font.js' %}"></script>
   <script type="module" src="{% static 'js/app.js' %}"></script>
   <script type="module" src="{% static 'js/operation-dialog.js' %}"></script>
   <script type="module" src="{% static 'js/verse-fit.js' %}"></script>

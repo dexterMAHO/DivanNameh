@@ -23,6 +23,9 @@ class User(AbstractUser):
     custom_accent = models.CharField(max_length=7, default='#3a4157', db_default='#3a4157', validators=[RegexValidator(r'^#[0-9a-fA-F]{6}$', 'یک رنگ معتبر انتخاب کنید.')])
 
     recovery_digest = models.CharField(max_length=64, unique=True, null=True, blank=True, editable=False)
+    reading_font = models.CharField(max_length=8, choices=[
+        ('simple', 'ساده'), ('nastaliq', 'نستعلیق'),
+    ], default='nastaliq', db_default='nastaliq')
     reading_size = models.CharField(max_length=8, choices=[
         ('normal', 'معمولی'), ('large', 'درشت'), ('largest', 'بسیار درشت'),
     ], default='normal')

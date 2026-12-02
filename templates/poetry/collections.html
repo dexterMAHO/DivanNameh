@@ -1,18 +1,35 @@
 {% extends 'base.html' %}
 {% load persian %}
-{% block title %}مجموعه‌ها{% endblock %}
+{% block title %}مجموعه‌های شخصی{% endblock %}
 {% block content %}
-<header class="page-heading compact"><h1>مجموعه‌های شخصی</h1><a href="{% url 'poems' %}">کتابخانه</a></header>
-<form method="post" class="panel inline-form">
-  {% csrf_token %}
-  <div>{{ form.name.as_field_group }}</div><button class="primary">{% include 'components/icon.html' with name='plus' %} ساخت مجموعه</button>
-</form>
-<div class="card-grid">
+<div class="collection-studio">
+<header class="collection-hero">
+  <div class="collection-hero-copy"><span class="eyebrow">به انتخاب شما، کنار هم</span><h1>مجموعه‌های شخصی</h1><p>برای هر حال‌وهوا، یک دفتر؛ شعرها و شاه‌بیت‌های دلخواهتان را کنار هم بچینید.</p><div class="collection-hero-actions"><a class="button primary" href="#new-collection">{% include 'components/icon.html' with name='plus' %} مجموعهٔ تازه</a><a class="inline-link" href="{% url 'poems' %}">خانه اشعار {% include 'components/icon.html' with name='arrow' %}</a></div></div>
+  <div class="collection-book-art" aria-hidden="true"><span></span><span></span><span>{% include 'components/icon.html' with name='book' %}<i></i><small>شعرهایی برای ماندن</small></span></div>
+  <div class="collection-summary"><div><strong>{{ summary.collections|persian }}</strong><span>دفتر شخصی</span></div><div><strong>{{ summary.poems|persian }}</strong><span>شعر در مجموعه‌ها</span></div><div><strong>{{ summary.favorites|persian }}</strong><span>شاه‌بیت در مجموعه‌ها</span></div></div>
+</header>
+<div class="collection-workspace">
+<section class="collection-shelf" aria-labelledby="collection-shelf-title">
+  <div class="collection-section-heading"><div><span class="eyebrow">قفسهٔ انتخاب‌های شما</span><h2 id="collection-shelf-title">دفترهای این خانه</h2></div><span class="chip">{{ page.paginator.count|persian }} مجموعه</span></div>
+  <form method="get" class="collection-search" role="search"><div><label for="collection-search">پیداکردن مجموعه</label><div class="collection-search-input"><input id="collection-search" name="q" type="search" value="{{ query }}" maxlength="100" placeholder="نام یک دفتر…"><button type="submit" class="icon-button" aria-label="جست‌وجوی مجموعه‌ها">{% include 'components/icon.html' with name='search' %}</button></div></div><div><label for="collection-sort">چینش</label><select id="collection-sort" name="sort"><option value="">نام مجموعه</option><option value="newest"{% if sort == 'newest' %} selected{% endif %}>تازه‌ترین</option><option value="size"{% if sort == 'size' %} selected{% endif %}>پربرگ‌ترین</option></select></div></form>
+  {% if query %}<p class="fine collection-query">نتایج «{{ query }}» <a href="{% url 'collections' %}">{% include 'components/icon.html' with name='close' %} همهٔ مجموعه‌ها</a></p>{% endif %}
+  <div class="collection-cover-grid">
   {% for collection in collections %}
-    <article class="panel">
-      <h2><a href="{{ collection.get_absolute_url }}">{{ collection.name }}</a></h2>
-      <p>{{ collection.item_count|persian }} شعر و شاه‌بیت</p>
-    </article>
-  {% empty %}<p>برای مرتب‌کردن شعرها و شاه‌بیت‌ها، یک مجموعه بسازید.</p>{% endfor %}
+  <article class="collection-cover {% cycle 'collection-cover-ink' 'collection-cover-leaf' 'collection-cover-paper' %}">
+    <div class="collection-cover-top"><span>دفتر {{ page.start_index|add:forloop.counter0|persian }}</span><span class="collection-cover-seal" aria-hidden="true">{% include 'components/icon.html' with name='book' %}</span></div>
+    <h3><a href="{{ collection.get_absolute_url }}">{{ collection.name }}</a></h3>
+    <div class="collection-cover-count"><strong>{{ collection.item_count|persian }}</strong><span>برگِ انتخاب‌شده</span></div>
+    <div class="collection-cover-preview">
+    {% with cover=collection.cover_items.0 %}{% if cover.poem %}{% with verse=cover.poem.cover_verses.0 %}<p class="poem-line{% if cover.poem.line_layout %} modern-text{% endif %}">{{ verse.hemistich_1 }}{% if verse.hemistich_2 %}<br>{{ verse.hemistich_2 }}{% endif %}</p><span>{{ cover.poem.poet_name }}</span>{% endwith %}{% elif cover.favorite %}<p class="poem-line{% if cover.favorite.verse.poem.line_layout %} modern-text{% endif %}">{{ cover.favorite.verse.hemistich_1 }}{% if cover.favorite.verse.hemistich_2 %}<br>{{ cover.favorite.verse.hemistich_2 }}{% endif %}</p><span>{{ cover.favorite.verse.poem.poet_name }}</span>{% else %}<div class="collection-cover-blank">{% include 'components/icon.html' with name='pen' %}<span>منتظر اولین انتخاب شما</span></div>{% endif %}{% endwith %}
+    </div>
+    <div class="collection-cover-kinds"><span>{% include 'components/icon.html' with name='book' %} {{ collection.poem_count|persian }} شعر</span><span>{% include 'components/icon.html' with name='star' %} {{ collection.favorite_count|persian }} شاه‌بیت</span></div>
+    <a class="collection-cover-open" href="{{ collection.get_absolute_url }}" aria-label="بازکردن مجموعهٔ {{ collection.name }}">گشودن دفتر {% include 'components/icon.html' with name='arrow' %}</a>
+  </article>
+  {% empty %}<div class="collection-empty"><span class="collection-empty-seal" aria-hidden="true">{% include 'components/icon.html' with name='book' %}</span><h3>{% if query %}دفتری با این نام پیدا نشد{% else %}هر مجموعه، یک روایت شخصی{% endif %}</h3><p>{% if query %}نام دیگری را جست‌وجو کنید یا همهٔ مجموعه‌ها را ببینید.{% else %}یک نام انتخاب کنید و شعرهایی که به هم می‌آیند، در آن بچینید.{% endif %}</p><a class="button" href="{% if query %}{% url 'collections' %}{% else %}#new-collection{% endif %}">{% if query %}همهٔ مجموعه‌ها{% else %}ساخت اولین مجموعه{% endif %}{% include 'components/icon.html' with name='arrow' %}</a></div>{% endfor %}
+  </div>
+  {% include 'components/pagination.html' %}
+</section>
+<aside class="collection-create" id="new-collection" aria-labelledby="new-collection-title"><span class="collection-create-icon" aria-hidden="true">{% include 'components/icon.html' with name='pen' %}</span><span class="eyebrow">روایت تازهٔ شما</span><h2 id="new-collection-title">یک دفتر باز کنید</h2><p>مثلاً «برای روزهای بارانی» یا «بیت‌هایی برای امید».</p><form method="post">{% csrf_token %}{{ form.name.as_field_group }}<button class="primary">{% include 'components/icon.html' with name='plus' %} ساخت مجموعه</button></form><ol class="collection-create-steps"><li><span>۱</span>یک نام دلخواه</li><li><span>۲</span>انتخاب شعر و شاه‌بیت</li><li><span>۳</span>چیدمان به سلیقهٔ شما</li></ol><p class="fine">هر شعر می‌تواند در چند مجموعه باشد؛ نسخهٔ اصلی در خانهٔ اشعار می‌ماند.</p></aside>
+</div>
 </div>
 {% endblock %}

@@ -21,6 +21,7 @@
   --color-danger-surface: #f9eae5;
   --font-body: Dastkhat, Tahoma, sans-serif;
   --font-poem: NastaliqPoem, Naskh, Tahoma, serif;
+  --font-poem-simple: Parastoo, Naskh, Tahoma, serif;
   --font-poem-heading: Mirza, Naskh, Tahoma, serif;
   --font-literary: Naskh, Tahoma, serif;
   --text-xs: .75rem;
@@ -335,3 +336,5 @@
 [data-swatch="forest"] { --swatch-bg: #e0ebdf; --swatch-accent: #306344; --swatch-ink: #294736; }
 [data-swatch="plum"] { --swatch-bg: #ece2ee; --swatch-accent: #784581; --swatch-ink: #4e3456; }
 [data-swatch="museum"] { --swatch-bg: #262b38; --swatch-accent: #bfa0d8; --swatch-ink: #dcc79b; }
+
+:root[data-reading-font="simple"] { --font-poem: var(--font-poem-simple); }

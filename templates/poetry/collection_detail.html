@@ -1,45 +1,54 @@
 {% extends 'base.html' %}
-{% load persian %}
+{% load persian static %}
+{% block scripts %}<script type="module" src="{% static 'js/collections.js' %}"></script>{% endblock %}
 {% block title %}{{ collection.name }} · مجموعه‌ها{% endblock %}
 {% block content %}
-<nav class="breadcrumb" aria-label="مسیر مجموعه‌ها"><a href="{% url 'collections' %}">مجموعه‌ها</a></nav>
-<header class="page-heading compact"><h1>{{ collection.name }}</h1></header>
+<div class="collection-studio collection-reader">
+<nav class="breadcrumb" aria-label="مسیر مجموعه‌ها"><a href="{% url 'collections' %}">مجموعه‌های شخصی</a><span aria-hidden="true">/</span><span>{{ collection.name }}</span></nav>
+<header class="collection-detail-hero"><span class="collection-detail-emblem" aria-hidden="true">{% include 'components/icon.html' with name='book' %}</span><span class="eyebrow">یک روایت، به انتخاب شما</span><h1>{{ collection.name }}</h1><div class="collection-detail-counts"><span><strong>{{ summary.total|persian }}</strong> برگ در این دفتر</span><span>{% include 'components/icon.html' with name='book' %} {{ summary.poems|persian }} شعر</span><span>{% include 'components/icon.html' with name='star' %} {{ summary.favorites|persian }} شاه‌بیت</span></div><a class="button primary" href="#collection-choices">{% include 'components/icon.html' with name='plus' %} افزودن به این دفتر</a><div class="collection-detail-rule" aria-hidden="true"><span></span>{% include 'components/icon.html' with name='pen' %}<span></span></div></header>
 {% if error %}<p role="alert" class="notice error">{{ error }}</p>{% endif %}
-<section class="panel" id="collection-items">
-  <h2>محتوای مجموعه</h2>
-  <ol class="collection-items">
+<section id="collection-items" aria-labelledby="collection-items-title">
+  <div class="collection-section-heading"><div><span class="eyebrow">به ترتیبی که دوست دارید</span><h2 id="collection-items-title">برگ‌های مجموعه</h2></div><span class="fine">با پیکان‌ها جابه‌جا کنید</span></div>
+  <ol class="collection-items collection-reading-list">
     {% for item in items %}
-      <li>
+      <li class="collection-reading-card{% if item.favorite %} collection-reading-favorite{% endif %}">
+        <div class="collection-item-header"><span class="collection-item-number">{{ forloop.counter|persian }}</span><span class="chip">{% if item.poem %}{% include 'components/icon.html' with name='book' %} شعر{% else %}{% include 'components/icon.html' with name='star' %} شاه‌بیت{% endif %}</span>{% if item.poem.archived_at or item.favorite.verse.poem.archived_at %}<span class="chip">بایگانی‌شده</span>{% endif %}
+          <form method="post" class="actions collection-item-controls">
+            {% csrf_token %}<input type="hidden" name="item" value="{{ item.pk }}">
+            <button name="action" value="up" {% if forloop.first %}disabled{% endif %} aria-label="بالا بردن ردیف {{ forloop.counter|persian }}" title="بالا" class="icon-button">{% include 'components/icon.html' with name='arrow-up' %}</button>
+            <button name="action" value="down" {% if forloop.last %}disabled{% endif %} aria-label="پایین بردن ردیف {{ forloop.counter|persian }}" title="پایین" class="icon-button">{% include 'components/icon.html' with name='arrow-down' %}</button>
+            <button name="action" value="remove" aria-label="برداشتن ردیف {{ forloop.counter|persian }} از مجموعه" title="برداشتن از مجموعه" class="icon-button">{% include 'components/icon.html' with name='trash' %}</button>
+          </form>
+        </div>
         {% if item.poem %}
-          <a href="{{ item.poem.get_absolute_url }}">{{ item.poem.display_title }}</a> · {{ item.poem.poet_name }}
+          <h3><a href="{{ item.poem.get_absolute_url }}">{{ item.poem.display_title }}</a></h3>
+          <p class="collection-item-poet">{{ item.poem.poet_name }}</p>
+          {% with verse=item.poem.excerpt_verse %}{% if verse %}<div class="collection-item-quote"><p class="poem-line{% if item.poem.line_layout %} modern-text{% endif %}">{{ verse.hemistich_1 }}{% if verse.hemistich_2 %}<br>{{ verse.hemistich_2 }}{% endif %}</p></div>{% endif %}{% endwith %}
+          <a class="inline-link collection-read" href="{{ item.poem.get_absolute_url }}">خواندن شعر {% include 'components/icon.html' with name='arrow' %}</a>
         {% else %}
-          <a class="poem-text" href="{{ item.favorite.verse.poem.get_absolute_url }}">{{ item.favorite.verse.hemistich_1|truncatechars:90 }}</a> · شاه‌بیت
+          <h3><a href="{{ item.favorite.verse.poem.get_absolute_url }}#verse-{{ item.favorite.verse.position }}">{{ item.favorite.verse.poem.display_title }}</a></h3><p class="collection-item-poet">{{ item.favorite.verse.poem.poet_name }}</p>
+          <div class="collection-item-quote"><p class="poem-line{% if item.favorite.verse.poem.line_layout %} modern-text{% endif %}">{{ item.favorite.verse.hemistich_1 }}{% if item.favorite.verse.hemistich_2 %}<br>{{ item.favorite.verse.hemistich_2 }}{% endif %}</p></div>
+          <a class="inline-link collection-read" href="{{ item.favorite.verse.poem.get_absolute_url }}#verse-{{ item.favorite.verse.position }}">این بیت در متن شعر {% include 'components/icon.html' with name='arrow' %}</a>
         {% endif %}
-        <form method="post" class="actions">
-          {% csrf_token %}<input type="hidden" name="item" value="{{ item.pk }}">
-          <button name="action" value="up" {% if forloop.first %}disabled{% endif %} aria-label="بالا بردن ردیف {{ forloop.counter|persian }}" title="بالا" class="icon-button">{% include 'components/icon.html' with name='arrow-up' %}</button>
-          <button name="action" value="down" {% if forloop.last %}disabled{% endif %} aria-label="پایین بردن ردیف {{ forloop.counter|persian }}" title="پایین" class="icon-button">{% include 'components/icon.html' with name='arrow-down' %}</button>
-          <button name="action" value="remove" aria-label="برداشتن ردیف {{ forloop.counter|persian }} از مجموعه" title="برداشتن" class="icon-button">{% include 'components/icon.html' with name='trash' %}</button>
-        </form>
       </li>
-    {% empty %}<li>این مجموعه هنوز خالی است.</li>{% endfor %}
+    {% empty %}<li class="collection-empty"><span class="collection-empty-seal" aria-hidden="true">{% include 'components/icon.html' with name='pen' %}</span><h3>اولین برگ را شما انتخاب کنید</h3><p>از شعرها یا شاه‌بیت‌های پایین صفحه به این دفتر اضافه کنید.</p><a class="button" href="#collection-choices">{% include 'components/icon.html' with name='plus' %} انتخاب محتوا</a></li>{% endfor %}
   </ol>
 </section>
-<section class="panel" id="collection-choices">
-  <h2>افزودن شعر و شاه‌بیت</h2>
-  <form method="post">
+<section class="collection-builder" id="collection-choices" aria-labelledby="collection-choices-title">
+  <div class="collection-section-heading"><div><span class="eyebrow">برگ‌هایی که کنار هم می‌نشینند</span><h2 id="collection-choices-title">به دفتر اضافه کنید</h2></div><span class="collection-create-icon" aria-hidden="true">{% include 'components/icon.html' with name='plus' %}</span></div>
+  <form method="post" id="collection-add-form">
     {% csrf_token %}
-    <div class="form-grid">
-      <fieldset><legend>شعرها</legend>
-        {% for poem in choices %}<label><input type="checkbox" name="poem" value="{{ poem.pk }}"> {{ poem.display_title }} · {{ poem.poet_name }}</label>
-        {% empty %}<p>شعر دیگری برای افزودن نیست.</p>{% endfor %}
+    <div class="collection-choice-grid">
+      <fieldset data-choice-group><legend>{% include 'components/icon.html' with name='book' %} از خانه اشعار <span class="chip">{{ choices.paginator.count|persian }}</span></legend>
+        {% if choices %}<div class="collection-choice-tools" hidden><button type="button" class="text-button" data-select-group>انتخاب این صفحه</button><label class="visually-hidden" for="choice-poem-search">جست‌وجو در شعرهای همین صفحه</label><input id="choice-poem-search" data-choice-search type="search" placeholder="در شعرهای همین صفحه…"></div>{% endif %}
+        <div class="collection-choice-list">{% for poem in choices %}<label class="collection-choice"><input type="checkbox" name="poem" value="{{ poem.pk }}"><span class="collection-choice-icon" aria-hidden="true">{% include 'components/icon.html' with name='book' %}</span><span><strong>{{ poem.display_title }}</strong><small>{{ poem.poet_name }} · {% if poem.line_layout %}شعر نو{% else %}شعر کلاسیک{% endif %}</small></span><span class="collection-choice-check" aria-hidden="true">{% include 'components/icon.html' with name='check' %}</span></label>{% empty %}<p class="collection-choice-empty">همهٔ شعرهای موجود را به این مجموعه اضافه کرده‌اید، یا هنوز شعری ندارید. <a href="{% url 'poems' %}">رفتن به خانه اشعار</a></p>{% endfor %}</div><p class="fine collection-no-match" hidden>در همین صفحه نتیجه‌ای پیدا نشد.</p>
       </fieldset>
-      <fieldset><legend>شاه‌بیت‌ها</legend>
-        {% for favorite in favorite_choices %}<label><input type="checkbox" name="favorite" value="{{ favorite.pk }}"> <span class="poem-text">{{ favorite.verse.hemistich_1|truncatechars:90 }}</span></label>
-        {% empty %}<p>شاه‌بیت دیگری برای افزودن نیست.</p>{% endfor %}
+      <fieldset data-choice-group><legend>{% include 'components/icon.html' with name='star' %} از شاه‌نشین اشعار <span class="chip">{{ favorite_choices.paginator.count|persian }}</span></legend>
+        {% if favorite_choices %}<div class="collection-choice-tools" hidden><button type="button" class="text-button" data-select-group>انتخاب این صفحه</button><label class="visually-hidden" for="choice-favorite-search">جست‌وجو در شاه‌بیت‌های همین صفحه</label><input id="choice-favorite-search" data-choice-search type="search" placeholder="در شاه‌بیت‌های همین صفحه…"></div>{% endif %}
+        <div class="collection-choice-list">{% for favorite in favorite_choices %}<label class="collection-choice collection-choice-favorite"><input type="checkbox" name="favorite" value="{{ favorite.pk }}"><span class="collection-choice-icon" aria-hidden="true">{% include 'components/icon.html' with name='star' %}</span><span><span class="poem-text">{{ favorite.verse.hemistich_1|truncatechars:90 }}</span><small>{{ favorite.verse.poem.poet_name }}</small></span><span class="collection-choice-check" aria-hidden="true">{% include 'components/icon.html' with name='check' %}</span></label>{% empty %}<p class="collection-choice-empty">شاه‌بیت دیگری برای افزودن نیست. <a href="{% url 'favorites' %}">دیدن شاه‌نشین اشعار</a></p>{% endfor %}</div><p class="fine collection-no-match" hidden>در همین صفحه نتیجه‌ای پیدا نشد.</p>
       </fieldset>
     </div>
-    {% if choices or favorite_choices %}<button class="primary" name="action" value="add">{% include 'components/icon.html' with name='plus' %} افزودن انتخاب‌ها</button>{% endif %}
+    {% if choices or favorite_choices %}<div class="collection-add-bar"><div><strong data-collection-count role="status" aria-live="polite">برگ‌های دلخواه را انتخاب کنید</strong><small>انتخاب‌ها از همین صفحه به مجموعه اضافه می‌شوند.</small></div><button type="button" class="icon-button" data-clear-choices hidden aria-label="پاک‌کردن انتخاب‌ها" title="پاک‌کردن انتخاب‌ها">{% include 'components/icon.html' with name='close' %}</button><button class="primary" name="action" value="add">{% include 'components/icon.html' with name='plus' %} افزودن انتخاب‌ها</button></div>{% endif %}
   </form>
   {% include 'components/pagination.html' with page=choices %}
   {% if favorite_choices.has_other_pages %}
@@ -50,4 +59,5 @@
     </nav>
   {% endif %}
 </section>
+</div>
 {% endblock %}

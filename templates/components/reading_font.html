@@ -1,0 +1,7 @@
+<form class="reading-font-picker" method="post" action="{% url 'reading-font' %}" data-font-picker{% if not user.is_authenticated %} hidden{% endif %}>
+  {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <fieldset><legend>قلم شعر</legend><div class="reading-font-options">
+    <button type="submit" name="reading_font" value="simple" aria-pressed="{% if user.reading_font == 'simple' %}true{% else %}false{% endif %}"><span class="font-sample-simple" aria-hidden="true">آ</span><span>ساده</span>{% include 'components/icon.html' with name='check' %}</button>
+    <button type="submit" name="reading_font" value="nastaliq" aria-pressed="{% if user.reading_font != 'simple' %}true{% else %}false{% endif %}"><span class="font-sample-nastaliq" aria-hidden="true">آ</span><span>نستعلیق</span>{% include 'components/icon.html' with name='check' %}</button>
+  </div></fieldset><span class="reading-font-status fine" role="status" aria-live="polite"></span>
+</form>

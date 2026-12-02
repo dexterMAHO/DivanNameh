@@ -13,7 +13,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from poetry.http import failure, success
 
 from .access import digest
-from .forms import AppearanceForm, ActionPasswordForm, ProfilePhotoForm, ReadingForm, ThemeForm
+from .forms import AppearanceForm, ActionPasswordForm, ProfilePhotoForm, ReadingFontForm, ReadingForm, ThemeForm
 from .models import ProfilePhoto, User
 
 
@@ -99,3 +99,17 @@ def header_theme(request):
     ):
         target = 'dashboard'
     return success(request, 'ظاهر سایت ذخیره شد.', target, theme=theme)
+
+
+@login_required
+@require_POST
+def reading_font(request):
+    form = ReadingFontForm(request.POST, instance=request.user)
+    if not form.is_valid():
+        return failure(request, 'قلم انتخاب‌شده معتبر نیست.')
+    font = form.cleaned_data['reading_font']
+    User.objects.filter(pk=request.user.pk).update(reading_font=font)
+    target = request.POST.get('next', '')
+    if not target.startswith('/') or not url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        target = 'settings'
+    return success(request, 'قلم شعر ذخیره شد.', target, reading_font=font)

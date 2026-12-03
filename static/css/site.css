@@ -2649,3 +2649,48 @@ select[name="start_verse_id"], select[name="end_verse_id"] {
   .collection-choice { padding: var(--space-2); }
   .collection-choice-icon { display: none; }
 }
+
+/* Topic filters in the poetry house: a compact drawer of selectable labels. */
+.house-search .house-topic-picker { border: 1px solid var(--color-border); border-radius: .85rem; padding: 0; background: var(--color-background); overflow: clip; }
+.house-search .house-topic-picker > summary { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); min-block-size: 4.25rem; list-style: none; }
+.house-topic-picker > summary::-webkit-details-marker { display: none; }
+.house-topic-picker > summary:focus-visible { outline-offset: -3px; border-radius: .85rem; }
+.house-topic-emblem { display: grid; place-items: center; flex: none; inline-size: 2.5rem; block-size: 2.5rem; color: var(--color-primary); border: 1px solid var(--color-border); border-radius: .7rem; background: var(--color-surface); }
+.house-topic-count { margin-inline-start: auto; padding: var(--space-1) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-pill); color: var(--color-muted-foreground); font-size: var(--text-xs); text-align: center; }
+.house-topic-picker:has(:checked) .house-topic-count { color: var(--color-primary); background: var(--color-primary-soft); border-color: var(--color-primary); }
+.house-topic-chevron { flex: none; inline-size: 1rem; block-size: 1rem; color: var(--color-primary); transition: transform var(--duration-control); }
+.house-topic-picker[open] .house-topic-chevron { transform: rotate(180deg); }
+.house-topic-picker[open] > summary { border-block-end: 1px solid var(--color-border); }
+.house-topic-body { padding: var(--space-4); background: var(--color-surface); }
+.house-search .house-topic-picker fieldset { display: block; min-inline-size: 0; max-block-size: none; overflow: visible; border: 0; border-radius: 0; padding: 0; margin: 0; }
+.house-topic-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); gap: var(--space-2); max-block-size: 20rem; overflow-y: auto; padding: var(--space-1); scrollbar-width: thin; }
+.house-search .house-topic-picker .house-topic-option { position: relative; display: flex; align-items: center; gap: var(--space-2); min-inline-size: 0; min-block-size: 3.5rem; padding: var(--space-3); margin: 0; border: 1px solid var(--color-border); border-radius: .6rem; background: var(--color-background); cursor: pointer; transition: background var(--duration-control), border-color var(--duration-control); }
+.house-topic-option-icon { display: grid; place-items: center; flex: none; color: var(--color-muted-foreground); }
+.house-topic-option-icon .icon { inline-size: 1rem; block-size: 1rem; }
+.house-topic-name { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; font-size: var(--text-sm); }
+.house-topic-check { display: grid; place-items: center; inline-size: 1.25rem; block-size: 1.25rem; border: 1px solid var(--color-control-border); border-radius: .35rem; flex: none; }
+.house-topic-check .icon { visibility: hidden; inline-size: .9rem; block-size: .9rem; }
+.house-search .house-topic-picker .house-topic-option:has(:checked) { border-color: var(--color-primary); background: var(--color-primary-soft); }
+.house-topic-option:has(:checked) .house-topic-name { font-weight: 700; }
+.house-topic-option:has(:checked) .house-topic-option-icon { color: var(--color-primary); }
+.house-topic-option:has(:checked) .house-topic-check { border-color: var(--color-primary); color: var(--color-on-primary); background: var(--color-primary); }
+.house-topic-option:has(:checked) .house-topic-check .icon { visibility: visible; }
+.house-search .house-topic-picker .house-topic-option:hover { border-color: var(--color-control-border); }
+.house-topic-option:has(:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: 1px; }
+.house-topic-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-block-start: var(--space-4); padding-block-start: var(--space-3); border-block-start: 1px dashed var(--color-border); }
+.house-topic-footer > p { flex: 1 1 15rem; margin: 0; font-size: var(--text-xs); color: var(--color-muted-foreground); }
+.house-topic-footer > div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.house-topic-clear, .house-topic-apply { display: inline-flex; gap: var(--space-2); align-items: center; min-block-size: 44px; }
+.house-topic-clear { font-size: var(--text-xs); }
+@media (max-width: 520px) {
+  .house-search .house-topic-picker > summary { gap: var(--space-2); padding: var(--space-3); }
+  .house-topic-count { padding-inline: var(--space-2); font-size: .75rem; }
+  .house-topic-emblem { inline-size: 2rem; block-size: 2rem; }
+  .house-topic-body { padding: var(--space-3); }
+  .house-topic-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); max-block-size: 18rem; }
+  .house-search .house-topic-picker .house-topic-option { padding: var(--space-2); gap: var(--space-2); }
+  .house-topic-option-icon { display: none; }
+  .house-topic-name { font-size: var(--text-xs); }
+  .house-topic-footer > div { inline-size: 100%; justify-content: flex-end; }
+}
+@media (prefers-reduced-motion: reduce) { .house-topic-chevron, .house-search .house-topic-picker .house-topic-option { transition: none; } }

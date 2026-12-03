@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
-{% load persian %}
+{% load persian static %}
 {% block title %}خانه اشعار{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/house-topics.js' %}"></script>{% endblock %}
 {% block content %}
 <div class="poem-house house-gallery">
 {% if page.number == 1 %}
@@ -27,7 +28,17 @@
     {% if poet %}<input type="hidden" name="poet" value="{{ poet }}">{% endif %}
     <div class="house-search-field"><label for="library-search">عنوان، شاعر یا بخشی از شعر</label><div><input id="library-search" type="search" name="q" value="{{ query }}" maxlength="120" placeholder="یک نام، یک واژه یا یک مصرع…"><button type="submit" class="icon-button house-search-submit" aria-label="جست‌وجوی اشعار" title="جست‌وجوی اشعار">{% include 'components/icon.html' with name='search' %}</button></div></div>
     <div class="house-sort-field"><label for="library-sort">چینش برگ‌ها</label><select id="library-sort" name="sort"><option value="">آخرین تغییر</option><option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>قدیمی‌ترین ثبت</option><option value="title" {% if sort == 'title' %}selected{% endif %}>عنوان</option><option value="poet" {% if sort == 'poet' %}selected{% endif %}>شاعر</option></select></div>
-    {% if topic_choices %}<details class="library-topics"{% if active_topics %} open{% endif %}><summary>{% include 'components/icon.html' with name='tag' %} موضوع‌ها {% if active_topics %}<span class="chip">{{ active_topics|length|persian }}</span>{% endif %}</summary><fieldset><legend>شعر دارای همهٔ موضوع‌های انتخابی</legend>{% for topic in topic_choices %}<label><input type="checkbox" name="topic" value="{{ topic.slug }}" {% if topic.slug in active_topic_slugs %}checked{% endif %}> {{ topic.name }}</label>{% endfor %}</fieldset></details>{% endif %}
+    {% if topic_choices %}
+    <details class="library-topics house-topic-picker"{% if active_topics %} open{% endif %}>
+      <summary><span class="house-topic-emblem" aria-hidden="true">{% include 'components/icon.html' with name='tag' %}</span><strong>موضوع‌ها</strong><span class="house-topic-count" data-topic-count role="status" aria-live="polite" aria-atomic="true">{% if active_topics %}{{ active_topics|length|persian }} موضوع انتخاب‌شده{% else %}همهٔ موضوع‌ها{% endif %}</span>{% include 'components/icon.html' with name='arrow-down' class='house-topic-chevron' %}</summary>
+      <div class="house-topic-body">
+        <fieldset><legend class="visually-hidden">شعر دارای همهٔ موضوع‌های انتخابی</legend>
+          <div class="house-topic-list">{% for topic in topic_choices %}<label class="house-topic-option"><input class="visually-hidden" type="checkbox" name="topic" value="{{ topic.slug }}" {% if topic.slug in active_topic_slugs %}checked{% endif %}><span class="house-topic-option-icon" aria-hidden="true">{% include 'components/icon.html' with name='tag' %}</span><span class="house-topic-name">{{ topic.name }}</span><span class="house-topic-check" aria-hidden="true">{% include 'components/icon.html' with name='check' %}</span></label>{% endfor %}</div>
+        </fieldset>
+        <div class="house-topic-footer"><p>شعرهای دارای همهٔ موضوع‌های انتخاب‌شده نمایش داده می‌شوند.</p><div><button type="button" class="text-button house-topic-clear" data-topic-clear hidden>{% include 'components/icon.html' with name='close' %} پاک‌کردن</button><button type="submit" class="primary house-topic-apply">نمایش شعرها {% include 'components/icon.html' with name='arrow' %}</button></div></div>
+      </div>
+    </details>
+    {% endif %}
   </form>
   {% if query or tag or poet or active_topics %}<div class="filter-summary house-active-filters"><span>{% include 'components/icon.html' with name='search' %} نتایج {% if query %}«{{ query }}»{% endif %}{% if poet %} · {{ poet }}{% endif %}{% if tag %} · {{ tag.name }}{% endif %}{% for topic in active_topics %} · {{ topic.name }}{% endfor %}</span><a href="{% url 'poems' %}{% if archived %}?archived=1{% endif %}">{% include 'components/icon.html' with name='close' %} پاک‌کردن پالایه‌ها</a></div>{% endif %}
 </section>

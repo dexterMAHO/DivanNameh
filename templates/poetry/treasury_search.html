@@ -8,7 +8,7 @@
 </header>
 <form method="get" class="panel inline-form">
   {% if book_slug %}<input type="hidden" name="book" value="{{ book_slug }}">{% endif %}
-  <div><label for="work-search">عنوان، شاعر یا مصرع</label><input id="work-search" name="q" type="search" value="{{ query }}" maxlength="120"></div>
+  <div><label for="work-search" class="visually-hidden">عنوان، شاعر یا مصرع</label><input id="work-search" name="q" type="search" value="{{ query }}" maxlength="120" placeholder="عنوان، شاعر یا مصرع"></div>
   <button aria-label="جست‌وجو" title="جست‌وجو" class="icon-button">{% include 'components/icon.html' with name='search' %}</button>
   {% if book_slug %}<a href="{% querystring book=None page=None %}">جست‌وجو در همهٔ گنجینه</a>{% endif %}
 </form>

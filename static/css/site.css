@@ -2694,3 +2694,9 @@ select[name="start_verse_id"], select[name="end_verse_id"] {
   .house-topic-footer > div { inline-size: 100%; justify-content: flex-end; }
 }
 @media (prefers-reduced-motion: reduce) { .house-topic-chevron, .house-search .house-topic-picker .house-topic-option { transition: none; } }
+
+/* A shared capsule shape for search fields throughout the site. */
+input[type="search"] { border-radius: var(--radius-pill); padding-inline: var(--space-4); }
+.salon-search { border-radius: var(--radius-pill); }
+.salon-search button { border-radius: var(--radius-pill); margin: var(--space-1); margin-inline-start: 0; border: 0; }
+.house-gallery .house-search-submit, .collection-search-input button { border-radius: var(--radius-pill); }

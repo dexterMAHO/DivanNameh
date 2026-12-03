@@ -35,6 +35,7 @@ urlpatterns = [
     path('poems/new/', p.poem_edit, name='poem-new'),
     path('poems/<int:pk>/', p.poem_detail, name='poem-detail'),
     path('poems/<int:pk>/edit/', p.poem_edit, name='poem-edit'),
+    path('poems/<int:pk>/save/', p.add_to_library, name='poem-add-library'),
     path('poems/<int:pk>/archive/', p.archive, name='poem-archive'),
     path('poems/<int:pk>/restore/', p.archive, {'restore': True}, name='poem-restore'),
     path('poems/<int:pk>/topics/', p.assign_tags, name='poem-tags'),

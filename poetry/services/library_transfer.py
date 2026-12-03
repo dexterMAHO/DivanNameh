@@ -33,6 +33,7 @@ def export_row(poem):
     return {
         'title': poem.title, 'poet': poem.poet_name, 'source': poem.source_url,
         'notes': poem.notes, 'line_layout': poem.line_layout, 'archived': poem.archived_at is not None,
+        'in_library': poem.in_library,
         'topics': [topic.name for topic in poem.tags.all()],
         'verses': [[verse.hemistich_1, verse.hemistich_2] for verse in verses],
         'favorites': [index for index, verse in enumerate(verses, 1)
@@ -78,7 +79,8 @@ def validate_row(row):
         URL(source)
     line_layout = row.get('line_layout', False)
     archived = row.get('archived', False)
-    if not isinstance(line_layout, bool) or not isinstance(archived, bool):
+    in_library = row.get('in_library', True)
+    if not isinstance(line_layout, bool) or not isinstance(archived, bool) or not isinstance(in_library, bool):
         raise ValidationError('وضعیت آرشیو یا چیدمان معتبر نیست.')
     verses = row.get('verses')
     if not isinstance(verses, list) or len(verses) > 10000:
@@ -94,7 +96,7 @@ def validate_row(row):
     return {
         'title': text('title', 200), 'poet': text('poet', 160, required=True),
         'notes': text('notes', MAX_BYTES), 'source': source,
-        'line_layout': line_layout, 'archived': archived, 'verses': verses,
+        'line_layout': line_layout, 'archived': archived, 'in_library': in_library, 'verses': verses,
         'topics': validate_topics(row.get('topics', [])),
         'cards': validate_cards(row.get('cards', []), len(verses)),
         'favorites': sorted(set(favorites)),
@@ -161,6 +163,7 @@ def apply_plan(owner, rows, *, include_variants=False, topics=()):
             poem = Poem.objects.create(
                 owner=owner, title=row['title'], poet_name=row['poet'], source_url=row['source'],
                 notes=row['notes'], line_layout=row['line_layout'], archived_at=timezone.now() if row['archived'] else None,
+                in_library=row.get('in_library', True),
             )
             Verse.objects.bulk_create([
                 Verse(poem=poem, position=position, hemistich_1=first, hemistich_2=second)
@@ -168,6 +171,9 @@ def apply_plan(owner, rows, *, include_variants=False, topics=()):
             ], batch_size=500)
             existing[key] = poem
             created += 1
+        elif row.get('in_library', True) and not poem.in_library:
+            poem.in_library = True
+            poem.save(update_fields=['in_library', 'updated_at'])
         selected = []
         for name in row['topics']:
             if name not in tags:

@@ -65,7 +65,7 @@ def collection_detail(request, pk):
                 if not all(value.isascii() and value.isdigit() and len(value) <= 18 for value in [*poem_ids, *favorite_ids]):
                     error = 'انتخاب معتبر نیست.'
                 else:
-                    poems = list(Poem.objects.filter(owner=request.user, pk__in=poem_ids).exclude(
+                    poems = list(Poem.objects.filter(owner=request.user, in_library=True, pk__in=poem_ids).exclude(
                         collectionitem__collection=collection).values_list('pk', flat=True))
                     favorites = list(FavoriteVerse.objects.filter(owner=request.user, pk__in=favorite_ids).exclude(
                         collectionitem__collection=collection).values_list('pk', flat=True))
@@ -91,7 +91,7 @@ def collection_detail(request, pk):
         if not error:
             return redirect(collection.get_absolute_url() + '#collection-items')
     items = collection.items.select_related('poem', 'favorite__verse__poem').prefetch_related('poem__verses')
-    poems = Poem.objects.filter(owner=request.user, archived_at__isnull=True).exclude(
+    poems = Poem.objects.filter(owner=request.user, in_library=True, archived_at__isnull=True).exclude(
         collectionitem__collection=collection).prefetch_related('verses')
     favorites = FavoriteVerse.objects.filter(owner=request.user, verse__poem__archived_at__isnull=True).exclude(
         collectionitem__collection=collection).select_related('verse__poem')

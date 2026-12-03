@@ -33,7 +33,7 @@ from .treasury_views import discover_work, entry_sections, reading_rows
 @private
 @require_GET
 def dashboard(request):
-    poems = Poem.objects.filter(owner=request.user, archived_at__isnull=True).prefetch_related('verses', 'tags')
+    poems = Poem.objects.filter(owner=request.user, in_library=True, archived_at__isnull=True).prefetch_related('verses', 'tags')
     recent_page = Paginator(poems, 8).get_page(request.GET.get('recent_page'))
     recent_next = f'?recent_page={recent_page.next_page_number()}#recent-poems' if recent_page.has_next() else ''
     if wants_json(request) and 'recent_page' in request.GET:
@@ -63,7 +63,7 @@ def poem_list(request, slug=None):
     tag = get_object_or_404(Tag, owner=request.user, slug=slug) if slug else None
     archived = request.GET.get('archived') == '1'
     poet = request.GET.get('poet', '')
-    poems = Poem.objects.filter(owner=request.user, archived_at__isnull=not archived).prefetch_related('verses', 'tags')
+    poems = Poem.objects.filter(owner=request.user, in_library=True, archived_at__isnull=not archived).prefetch_related('verses', 'tags')
     if tag:
         poems = poems.filter(tags=tag)
     if poet:
@@ -110,7 +110,7 @@ def poem_list(request, slug=None):
 @private
 @require_GET
 def poets(request):
-    groups = (Poem.objects.filter(owner=request.user, archived_at__isnull=True)
+    groups = (Poem.objects.filter(owner=request.user, in_library=True, archived_at__isnull=True)
               .values('poet_name').annotate(poem_count=Count('pk')).order_by('poet_name'))
     page = Paginator(groups, 24).get_page(request.GET.get('page'))
     profiles = {search_text(book.author): book for book in TreasuryBook.objects.all()}
@@ -123,7 +123,7 @@ def poets(request):
 @require_GET
 def poet_profile(request):
     name = request.GET.get('name', '').strip()[:160]
-    poems = Poem.objects.filter(owner=request.user, archived_at__isnull=True, poet_name=name)
+    poems = Poem.objects.filter(owner=request.user, in_library=True, archived_at__isnull=True, poet_name=name)
     if not poems.exists():
         raise Http404('شاعری با این نام در دفتر شما پیدا نشد.')
     profile = next((book for book in TreasuryBook.objects.all() if search_text(book.author) == search_text(name)), None)
@@ -141,8 +141,8 @@ def poem_detail(request, pk):
     poem = get_object_or_404(Poem.objects.prefetch_related('verses', 'tags'), pk=pk, owner=request.user)
     favorites = set(FavoriteVerse.objects.filter(owner=request.user, verse__poem=poem).values_list('verse_id', flat=True))
     origin = request.GET.get('from', '')
-    library_back = reverse('poems')
-    if origin.startswith(('/poems/', '/topics/view/')) and url_has_allowed_host_and_scheme(origin, allowed_hosts=set()):
+    library_back = reverse('poems' if poem.in_library else 'favorites' if favorites else 'memorize')
+    if poem.in_library and origin.startswith(('/poems/', '/topics/view/')) and url_has_allowed_host_and_scheme(origin, allowed_hosts=set()):
         library_back = origin
     origin_entry = None
     if poem.treasury_book_slug and poem.treasury_entry_key:
@@ -164,6 +164,7 @@ def poem_detail(request, pk):
                 comparison.append((position, saved, current))
     return render(request, 'poetry/detail.html', {
         'library_back': library_back, 'origin_entry': origin_entry,
+        'reading_origin': 'خانهٔ اشعار' if poem.in_library else 'شاه‌نشین اشعار' if favorites else 'فهرست حفظ',
         'edition_changed': edition_changed, 'origin_comparison': comparison,
         'poem': poem, 'favorite_ids': favorites,
         'study_cards': poem.items.select_related('start_verse', 'end_verse'),
@@ -227,8 +228,22 @@ def archive(request, pk, restore=False):
             messages.error(request, error)
             return redirect(poem)
         poem.archived_at = None if restore else timezone.now()
-        poem.save(update_fields=['archived_at', 'updated_at'])
+        if restore:
+            poem.in_library = True
+        poem.save(update_fields=['archived_at', 'in_library', 'updated_at'])
     return success(request, 'شعر بازگردانی شد.' if restore else 'شعر آرشیو شد.', poem.get_absolute_url())
+
+
+@private
+@require_POST
+@transaction.atomic
+def add_to_library(request, pk):
+    poem = get_object_or_404(Poem.objects.select_for_update(), pk=pk, owner=request.user)
+    if not poem.in_library or poem.archived_at:
+        poem.in_library = True
+        poem.archived_at = None
+        poem.save(update_fields=['in_library', 'archived_at', 'updated_at'])
+    return success(request, 'شعر به خانهٔ اشعار اضافه شد.', poem.get_absolute_url())
 
 
 @private
@@ -244,7 +259,7 @@ def edit_history(request, pk=None):
 
 def topics_page(request, form=None, editing=None, *, status=200):
     all_tags = Tag.objects.filter(owner=request.user).annotate(
-        poem_count=Count('poems', filter=Q(poems__archived_at__isnull=True)),
+        poem_count=Count('poems', filter=Q(poems__archived_at__isnull=True, poems__in_library=True)),
     )
     return render(request, 'poetry/tags.html', {
         'tags': all_tags, 'form': form if editing is None and form is not None else TagForm(),
@@ -414,7 +429,7 @@ def discover(request):
         ).values_list('verse__treasury_position', flat=True))
     authors = set(TreasuryBook.objects.values_list('author', flat=True)) if source != 'library' else set()
     if request.user.is_authenticated and source != 'treasury':
-        authors.update(Poem.objects.filter(owner=request.user, archived_at__isnull=True).values_list('poet_name', flat=True))
+        authors.update(Poem.objects.filter(owner=request.user, in_library=True, archived_at__isnull=True).values_list('poet_name', flat=True))
     favorite_ids = set()
     in_memory = False
     if poem:

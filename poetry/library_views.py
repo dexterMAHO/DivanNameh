@@ -75,6 +75,8 @@ def library_transfer(request):
 @require_GET
 def library_export(request, extension):
     poems = export_poems(request.user, include_cards=extension == 'json')
+    if extension != 'json':
+        poems = poems.filter(in_library=True)
     if extension == 'json':
         def rows():
             topics = list(Tag.objects.filter(owner=request.user).values_list('name', flat=True))

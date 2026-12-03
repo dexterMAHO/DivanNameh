@@ -11,7 +11,7 @@ def numeric_id(value):
 
 
 def choose_random_poem(owner, exclude_id=None, *, poet='', topic='', length='', recent=(), keep_id=None):
-    poems = Poem.objects.filter(owner=owner, archived_at__isnull=True, verses__isnull=False)
+    poems = Poem.objects.filter(owner=owner, in_library=True, archived_at__isnull=True, verses__isnull=False)
     poems = poems.distinct().prefetch_related('verses', 'tags')
     if poet:
         poems = poems.alias(poet_search=search_field('poet_name')).filter(poet_search__icontains=search_text(poet))
@@ -67,7 +67,7 @@ def random_poet(owner, *, source='treasury', length='', topic='', exclude=''):
             works = works.exclude(line_work_query()).filter(**bounds[length])
         authors.update(works.order_by().values_list('book__author', flat=True).distinct())
     if source != 'treasury' and owner.is_authenticated:
-        poems = Poem.objects.filter(owner=owner, archived_at__isnull=True, verses__isnull=False)
+        poems = Poem.objects.filter(owner=owner, in_library=True, archived_at__isnull=True, verses__isnull=False)
         if topic:
             poems = poems.filter(tags__owner=owner, tags__slug=topic)
         if length == 'modern':

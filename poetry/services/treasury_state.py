@@ -20,7 +20,8 @@ def treasury_state(owner, entry, rows):
                 source = poem.treasury_positions[verse.position - 1]
             if source and 1 <= source <= len(rows) and tuple(rows[source - 1]) == (verse.hemistich_1, verse.hemistich_2):
                 mapping[verse.position] = source
-        saved.update(mapping.values())
+        if poem.in_library:
+            saved.update(mapping.values())
         for item in poem.items.all():
             if item.scope == 'full':
                 memory.update(mapping.values())

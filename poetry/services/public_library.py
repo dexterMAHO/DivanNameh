@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.db.models import F
 from django.utils import timezone
 
 from accounts.models import User
@@ -25,7 +26,7 @@ def save_public_work(owner, entry, rows, positions, action, *, line_layout=False
     User.objects.select_for_update().get(pk=owner.pk)
     candidates = Poem.objects.select_for_update().filter(
         owner=owner, treasury_book_slug=entry.book.slug, treasury_entry_key=entry.key,
-    ).order_by('archived_at', 'pk')
+    ).order_by(F('archived_at').asc(nulls_first=True), 'pk')
     if action == 'unfavorite':
         FavoriteVerse.objects.filter(
             owner=owner, verse__poem__in=candidates, verse__treasury_position=positions[0],
@@ -33,6 +34,8 @@ def save_public_work(owner, entry, rows, positions, action, *, line_layout=False
         return None
 
     candidates = list(candidates)
+    if action == 'favorite':
+        candidates = [candidate for candidate in candidates if not candidate.archived_at or not candidate.in_library]
     poem = next((candidate for candidate in candidates
                  if candidate.treasury_edition == entry.book.dataset_digest
                  and candidate.treasury_positions == list(range(1, len(rows) + 1))), None)
@@ -45,6 +48,7 @@ def save_public_work(owner, entry, rows, positions, action, *, line_layout=False
             line_layout=line_layout,
             treasury_book_slug=entry.book.slug, treasury_entry_key=entry.key,
             treasury_edition=entry.book.dataset_digest,
+            in_library=action != 'favorite',
         )
     known = {verse.treasury_position: verse for verse in poem.verses.all() if verse.treasury_position}
     required = list(range(1, len(rows) + 1))
@@ -55,10 +59,13 @@ def save_public_work(owner, entry, rows, positions, action, *, line_layout=False
               hemistich_1=rows[position - 1][0], hemistich_2=rows[position - 1][1])
         for index, position in enumerate(missing, 1)
     ])
-    if missing or poem.archived_at:
+    promote = action == 'library-all' and not poem.in_library
+    if missing or poem.archived_at or promote:
         poem.archived_at = None
+        if promote:
+            poem.in_library = True
         poem.treasury_positions = [*known, *missing]
-        poem.save(update_fields=['archived_at', 'treasury_positions', 'updated_at'])
+        poem.save(update_fields=['archived_at', 'in_library', 'treasury_positions', 'updated_at'])
         if missing and known:
             poem.items.filter(scope='full').update(due_at=timezone.now(), interval_days=0, streak=0)
     known.update({verse.treasury_position: verse for verse in additions})

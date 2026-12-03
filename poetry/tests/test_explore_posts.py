@@ -44,7 +44,7 @@ class ExplorePostsTests(TestCase):
         first = ExplorePost.objects.create(author=self.user, title='اول', poet_name='شاعر', rows=[['الف','ب']], status='published')
         ExplorePost.objects.create(author=self.user, title='دوم', poet_name='شاعر', rows=[['الف','ب']], status='published')
         ExploreLike.objects.create(post=first, user=self.user)
-        ExploreSave.objects.create(post=first, user=self.user)
+        self.client.post(f'/explore/posts/{first.pk}/action/', {'intent': 'save'})
         self.client.get(first.get_absolute_url())
         for sort in ('likes', 'saves', 'views'):
             response = self.client.get('/explore/', {'sort': sort})

@@ -133,19 +133,20 @@ def book_detail(request, slug, key=None):
             verse__poem__archived_at__isnull=True, verse__position=1,
         ).values_list('verse__poem__treasury_selection', flat=True)
         saved = {digests[digest] for digest in saved_digests}
-        if pick:
-            saved.update(FavoriteVerse.objects.filter(
-                owner=request.user, verse__poem__treasury_book_slug=slug,
-                verse__poem__treasury_entry_key=current.key, verse__poem__archived_at__isnull=True,
-                verse__treasury_position__isnull=False,
-            ).values_list('verse__treasury_position', flat=True))
+        for position, first, second in FavoriteVerse.objects.filter(
+            owner=request.user, verse__poem__treasury_book_slug=slug,
+            verse__poem__treasury_entry_key=current.key, verse__poem__archived_at__isnull=True,
+            verse__poem__treasury_edition=book.dataset_digest, verse__treasury_position__isnull=False,
+        ).values_list('verse__treasury_position', 'verse__hemistich_1', 'verse__hemistich_2'):
+            if 1 <= position <= len(rows) and tuple(rows[position - 1]) == (first, second):
+                saved.add(position)
     sections, groups, count, page = ([], [], 0, None)
     if not current or current.kind == 'section':
         sections, groups, count, page = work_listing(book, current or listing_root, request.GET)
     merge_targets = []
     if rows and request.user.is_authenticated:
         merge_targets = Poem.objects.filter(
-            owner=request.user, treasury_book_slug=slug, treasury_entry_key=current.key,
+            owner=request.user, in_library=True, treasury_book_slug=slug, treasury_entry_key=current.key,
             treasury_edition=book.dataset_digest, line_layout=line_layout,
         ).filter(archived_at__isnull=True).exclude(treasury_positions=[]).only('pk', 'title')[:20]
     links, collections = [], []
@@ -329,9 +330,13 @@ def save_selection(request, slug, key):
     if not positions or positions[0] < 1 or positions[-1] > len(rows):
         return failure(request, 'دست‌کم یک بیت معتبر انتخاب کنید.')
 
-    if (request.POST.get('from_discovery') == '1' or public_picks().filter(entry=entry).exists()) and action in ('library-all', 'favorite', 'unfavorite', 'memorize'):
+    if action in ('favorite', 'unfavorite') or ((request.POST.get('from_discovery') == '1' or public_picks().filter(entry=entry).exists()) and action in ('library-all', 'memorize')):
         poem = save_public_work(request.user, entry, rows, positions, action, line_layout=line_layout)
         if action in ('favorite', 'unfavorite'):
+            if action == 'unfavorite':
+                # Legacy one-verse snapshots may predate origin positions.
+                legacy_digest = selection_digest(slug, key, positions, [rows[position - 1] for position in positions])
+                FavoriteVerse.objects.filter(owner=request.user, verse__poem__treasury_selection=legacy_digest).delete()
             return success(request, 'نشان شاه‌بیت به‌روز شد.', verse_url(entry, positions[0]),
                            favorite=action == 'favorite', treasury_state=treasury_state(request.user, entry, rows))
         if action == 'memorize':
@@ -348,7 +353,7 @@ def save_selection(request, slug, key):
         if not target_id.isascii() or not target_id.isdigit() or len(target_id) > 18:
             return failure(request, 'شعر مقصد را انتخاب کنید.')
         with transaction.atomic():
-            poem = get_object_or_404(Poem.objects.select_for_update(), pk=target_id, owner=request.user,
+            poem = get_object_or_404(Poem.objects.select_for_update(), pk=target_id, owner=request.user, in_library=True,
                                      treasury_book_slug=slug, treasury_entry_key=key, line_layout=line_layout,
                                      treasury_edition=entry.book.dataset_digest, archived_at__isnull=True)
             if not poem.treasury_positions:
@@ -365,11 +370,6 @@ def save_selection(request, slug, key):
                 poem.items.filter(scope='full').update(due_at=timezone.now(), interval_days=0, streak=0)
         message = 'گزیده به انتهای نسخهٔ شخصی افزوده شد.' if added else 'همهٔ ردیف‌ها از قبل در نسخهٔ شخصی هستند.'
         return success(request, message, poem.get_absolute_url(), target_url=poem.get_absolute_url(), target_label='دیدن شعر در دفتر', treasury_state=treasury_state(request.user, entry, rows))
-    if action == 'unfavorite':
-        FavoriteVerse.objects.filter(
-            owner=request.user, verse__poem__treasury_selection=digest, verse__position=1,
-        ).delete()
-        return success(request, 'نشان شاه‌بیت برداشته شد.', entry.get_absolute_url(), favorite=False, treasury_state=treasury_state(request.user, entry, rows))
     with transaction.atomic():
         poem, created = Poem.objects.select_for_update().get_or_create(
             owner=request.user, treasury_selection=digest, defaults={
@@ -394,20 +394,20 @@ def save_selection(request, slug, key):
                 Verse(poem=poem, position=index, treasury_position=original, hemistich_1=first, hemistich_2=second)
                 for index, (original, (first, second)) in enumerate(zip(positions, selected), 1)
             ])
-        if poem.archived_at:
+        promote = action in ('library', 'library-all') and not poem.in_library
+        if poem.archived_at or promote:
             poem.archived_at = None
-            poem.save(update_fields=['archived_at', 'updated_at'])
-        if action == 'favorite':
-            FavoriteVerse.objects.get_or_create(owner=request.user, verse=poem.verses.first())
-        elif action == 'memorize':
+            if promote:
+                poem.in_library = True
+            poem.save(update_fields=['archived_at', 'in_library', 'updated_at'])
+        if action == 'memorize':
             MemorizationItem.objects.get_or_create(owner=request.user, poem=poem, scope='full')
 
     messages = {
-        'favorite': ('شاه‌بیت در دفتر ثبت شد؛ برداشتن نشان، نسخهٔ دفتر را نگه می‌دارد.', 'favorites'),
         'memorize': ('به فهرست حفظ افزوده شد.', 'memorize'),
     }
     message, target = messages.get(action, ('در کتابخانه ذخیره شد.', poem.get_absolute_url()))
-    data = {'favorite': True} if action == 'favorite' else {
+    data = {
         'target_url': reverse('memorize') if action == 'memorize' else poem.get_absolute_url(),
         'target_label': 'دیدن فهرست حفظ' if action == 'memorize' else 'دیدن شعر در دفتر',
     }

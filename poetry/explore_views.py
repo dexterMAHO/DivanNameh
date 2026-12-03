@@ -64,18 +64,20 @@ def _display_rows(posts, user):
             for i, row in enumerate(post.rows, 1)]
 
 
-def _saved_poem(post, user):
+def _saved_poem(post, user, *, for_library=True):
     saved, _ = ExploreSave.objects.get_or_create(post=post, user=user)
-    if saved.poem_id is None:
-        poem = Poem.objects.create(owner=user, title=post.title, poet_name=post.poet_name, line_layout=post.line_layout)
+    poem = get_object_or_404(Poem, pk=saved.poem_id, owner=user) if saved.poem_id else None
+    if poem is None or (not for_library and poem.in_library and poem.archived_at):
+        poem = Poem.objects.create(owner=user, title=post.title, poet_name=post.poet_name, line_layout=post.line_layout, in_library=for_library)
         Verse.objects.bulk_create([Verse(poem=poem, position=i, hemistich_1=row[0], hemistich_2=row[1]) for i, row in enumerate(post.rows, 1)])
         saved.poem = poem
         saved.save(update_fields=['poem'])
     else:
-        poem = get_object_or_404(Poem, pk=saved.poem_id, owner=user)
-        if poem.archived_at:
+        if poem.archived_at or (for_library and not poem.in_library):
             poem.archived_at = None
-            poem.save(update_fields=['archived_at', 'updated_at'])
+            if for_library:
+                poem.in_library = True
+            poem.save(update_fields=['archived_at', 'in_library', 'updated_at'])
     return poem
 
 
@@ -83,10 +85,9 @@ def _saved_poem(post, user):
 def index(request):
     posts = ExplorePost.objects.filter(status='published').select_related('author').annotate(
         author_has_photo=Exists(ProfilePhoto.objects.filter(user_id=OuterRef('author_id'))),
-        like_count=Count('likes', distinct=True), save_count=Count('saves', distinct=True), view_count=Count('views', distinct=True))
+        like_count=Count('likes', distinct=True), save_count=Count('saves', filter=Q(saves__poem__in_library=True), distinct=True), view_count=Count('views', distinct=True))
     query = request.GET.get('q', '').strip()[:120]
     if query:
-        from django.db.models import Q
         posts = posts.filter(Q(title__icontains=query) | Q(poet_name__icontains=query))
     sort = request.GET.get('sort', 'newest')
     ordering = {'views': '-view_count', 'likes': '-like_count', 'saves': '-save_count', 'newest': '-created_at'}
@@ -141,6 +142,7 @@ def detail(request, pk):
     if post.status == 'published':
         ExploreView.objects.get_or_create(post=post, visitor=visitor)
     _display_rows([post], request.user)
+    post.save_count = post.saves.filter(poem__in_library=True).count()
     liked = request.user.is_authenticated and post.likes.filter(user=request.user).exists()
     return render(request, 'poetry/explore_post.html', {'post': post, 'liked': liked, 'author_has_photo': ProfilePhoto.objects.filter(user=post.author).exists()})
 
@@ -167,7 +169,7 @@ def action(request, pk):
         if request.POST.get('row_key') != _row_key(row):
             return failure(request, 'متن پست تغییر کرده است؛ صفحه را تازه کنید.')
         if intent == 'favorite':
-            poem = _saved_poem(post, request.user)
+            poem = _saved_poem(post, request.user, for_library=False)
             verse = poem.verses.filter(hemistich_1=row[0], hemistich_2=row[1]).first()
             if verse is None:
                 # Keep the reader's saved text intact when the public post was edited.

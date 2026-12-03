@@ -26,6 +26,7 @@
       <div class="palace-card-actions">
         <a class="palace-open" href="{{ favorite.verse.poem.get_absolute_url }}#verse-{{ favorite.verse.position }}">{% include 'components/icon.html' with name='arrow' %}رفتن به بیت در شعر</a>
         <a class="palace-share" href="{% url 'share-library' favorite.verse.poem_id %}?verse={{ favorite.verse.position }}">{% include 'components/icon.html' with name='share' %}اشتراک این بیت</a>
+        {% if not favorite.verse.poem.in_library %}<form method="post" action="{% url 'poem-add-library' favorite.verse.poem_id %}">{% csrf_token %}<button class="palace-share">{% include 'components/icon.html' with name='flag' %}افزودن شعر به خانه اشعار</button></form>{% endif %}
         <form method="post" action="{% url 'unfavorite' favorite.verse.pk %}">
           {% csrf_token %}
           <input type="hidden" name="return_to_favorites" value="1">

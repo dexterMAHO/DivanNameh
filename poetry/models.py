@@ -40,6 +40,7 @@ class Poem(models.Model):
     treasury_edition = models.CharField(max_length=64, blank=True)
     tags = models.ManyToManyField(Tag, blank=True, related_name='poems', verbose_name='موضوع‌ها')
     archived_at = models.DateTimeField(null=True, blank=True)
+    in_library = models.BooleanField(default=True, db_default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

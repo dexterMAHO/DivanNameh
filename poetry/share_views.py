@@ -241,9 +241,12 @@ def save_snapshot(owner, snapshot, action):
             Verse(poem=poem, position=index, hemistich_1=row[1], hemistich_2=row[2])
             for index, row in enumerate(content['rows'], 1)
         ])
-    if poem.archived_at:
+    promote = action == 'library' and not poem.in_library
+    if poem.archived_at or promote:
         poem.archived_at = None
-        poem.save(update_fields=['archived_at', 'updated_at'])
+        if promote:
+            poem.in_library = True
+        poem.save(update_fields=['archived_at', 'in_library', 'updated_at'])
     if action == 'memorize':
         add_review(owner, poem, list(poem.verses.all()))
     return poem

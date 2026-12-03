@@ -4,13 +4,14 @@
 {% block title %}{{ poem.display_title }}{% endblock %}
 {% block content %}
 <nav class="breadcrumb" aria-label="مسیر کتابخانه">
-  <a href="{{ library_back }}">کتابخانه</a><span aria-hidden="true">/</span>
-  <a href="{% url 'poems' %}?poet={{ poem.poet_name|urlencode:'' }}">{{ poem.poet_name }}</a>
+  <a href="{{ library_back }}">{{ reading_origin }}</a><span aria-hidden="true">/</span>
+  {% if poem.in_library %}<a href="{% url 'poems' %}?poet={{ poem.poet_name|urlencode:'' }}">{{ poem.poet_name }}</a>{% else %}<span>{{ poem.poet_name }}</span>{% endif %}
 </nav>
 {% if edit_request %}<p class="notice">درخواست ویرایش {{ edit_request.get_status_display }} است. <a href="{% url 'edit-history-detail' edit_request.pk %}">دیدن درخواست</a></p>{% endif %}
 {% if poem.archived_at %}<p class="notice">{% include 'components/icon.html' with name='archive' %}این شعر آرشیو شده و در صف مرور نمایش داده نمی‌شود.</p>{% endif %}
+{% if not poem.in_library %}<form class="panel inline-form" method="post" action="{% url 'poem-add-library' poem.pk %}">{% csrf_token %}<p>این اثر در خانهٔ اشعار ذخیره نشده است.</p><button class="primary">{% include 'components/icon.html' with name='flag' %} افزودن به خانه اشعار</button></form>{% endif %}
 <article class="reading-sheet" data-reading-key="{{ user.pk }}-poem-{{ poem.pk }}" data-copy-credit="{{ poem.display_title }} · {{ poem.poet_name }}{% if poem.source_url %} · {{ poem.source_url }}{% endif %}">
-  {% include 'components/poem_heading.html' with heading=poem.display_title poet=poem.poet_name count=poem.verses.all|length line_layout=poem.line_layout origin='خانهٔ اشعار' tags=poem.tags.all %}
+  {% include 'components/poem_heading.html' with heading=poem.display_title poet=poem.poet_name count=poem.verses.all|length line_layout=poem.line_layout origin=reading_origin tags=poem.tags.all %}
   <button type="button" class="text-button resume-reading" hidden>ادامه از آخرین جای خواندن</button>
   <div class="poetry-panel">
     {% for verse in poem.verses.all %}
@@ -63,7 +64,7 @@
 <div class="reading-tools">
   {% if edit_request.status != 'pending' %}<a class="button quiet" href="{% url 'poem-edit' poem.pk %}">{% include 'components/icon.html' with name='pen' %} ویرایش شعر</a>{% endif %}
   {% if poem.source_url %}<a class="inline-link" href="{{ poem.source_url }}" rel="noopener noreferrer" target="_blank">{% include 'components/icon.html' with name='external-link' %} مشاهدهٔ منبع شعر</a>{% endif %}
-  {% if poem.archived_at %}
+  {% if poem.in_library %}{% if poem.archived_at %}
   <form method="post" action="{% url 'poem-restore' poem.pk %}">
     {% csrf_token %}<button class="quiet">{% include 'components/icon.html' with name='undo' %} بازگردانی به کتابخانه</button>
   </form>
@@ -76,6 +77,6 @@
       <button>{% include 'components/icon.html' with name='archive' %} انتقال به آرشیو</button>
     </form>
   </details>
-  {% endif %}
+  {% endif %}{% endif %}
 </div>
 {% endblock %}

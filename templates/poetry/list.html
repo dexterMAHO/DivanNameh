@@ -14,11 +14,11 @@
   <div class="house-hero-actions"><a class="button primary" href="{% url 'poem-new' %}">{% include 'components/icon.html' with name='plus' %} افزودن شعر</a><a class="house-discover-link" href="{% url 'discover' %}">{% include 'components/icon.html' with name='compass' %} شعری تازه پیدا کنید {% include 'components/icon.html' with name='arrow' %}</a></div>
 </header>
 <nav class="house-paths" aria-label="بخش‌های خانه اشعار">
-  <a href="{% url 'tags' %}"><span class="house-path-icon">{% include 'components/icon.html' with name='tag' %}</span><span><strong>موضوع‌ها</strong><small>حال‌وهوای شعرها</small></span></a>
-  <a href="{% url 'poets' %}"><span class="house-path-icon">{% include 'components/icon.html' with name='pen' %}</span><span><strong>شاعرنشین</strong><small>به نامِ شاعر</small></span></a>
-  <a href="{% url 'collections' %}"><span class="house-path-icon">{% include 'components/icon.html' with name='book' %}</span><span><strong>مجموعه‌ها</strong><small>کنار هم، به سلیقهٔ شما</small></span></a>
-  <a href="{% url 'library-transfer' %}"><span class="house-path-icon">{% include 'components/icon.html' with name='download' %}</span><span><strong>ورود و خروج فایل</strong><small>شعرها را همراه ببرید</small></span></a>
-  <a href="{% url 'edit-history' %}"><span class="house-path-icon">{% include 'components/icon.html' with name='repeat' %}</span><span><strong>ویرایش‌ها</strong><small>پیگیری تغییرهای شما</small></span></a>
+  <a href="{% url 'tags' %}"><span class="house-path-icon">{% include 'components/icon.html' with name='tag' %}</span><span><strong>موضوع‌ها</strong></span></a>
+  <a href="{% url 'poets' %}"><span class="house-path-icon">{% include 'components/icon.html' with name='pen' %}</span><span><strong>شاعرنشین</strong></span></a>
+  <a href="{% url 'collections' %}"><span class="house-path-icon">{% include 'components/icon.html' with name='book' %}</span><span><strong>مجموعه‌ها</strong></span></a>
+  <a href="{% url 'library-transfer' %}"><span class="house-path-icon">{% include 'components/icon.html' with name='download' %}</span><span><strong>ورود و خروج فایل</strong></span></a>
+  <a href="{% url 'edit-history' %}"><span class="house-path-icon">{% include 'components/icon.html' with name='repeat' %}</span><span><strong>ویرایش‌ها</strong></span></a>
 </nav>
 <section class="house-finder" aria-labelledby="house-finder-title">
   <div class="house-finder-top"><div><span class="eyebrow">هر واژه، یک نشانی</span><h2 id="house-finder-title">در میان شعرها</h2></div><nav class="tabs house-view-tabs" aria-label="نمایش شعرهای فعال یا آرشیو"><a href="{% querystring archived=None page=None %}" {% if not archived %}aria-current="page"{% endif %}>{% include 'components/icon.html' with name='book' %} فعال</a><a href="{% querystring archived=1 page=None %}" {% if archived %}aria-current="page"{% endif %}>{% include 'components/icon.html' with name='archive' %} آرشیو</a></nav></div>
